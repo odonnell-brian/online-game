@@ -22,11 +22,24 @@ Tic-tac-toe keeps game rules to about 30 lines, so the time goes into WebSockets
 
 ```java
 public interface GameRules<S, M> {
+    int minPlayers();
+    int maxPlayers();
     S initialState();
-    MoveResult<S> apply(S state, M move, PlayerSide side); // validates and returns new state or an error
-    GameOutcome outcome(S state);                          // IN_PROGRESS, WIN_X, WIN_O, DRAW, ...
+    MoveResult<S> apply(S state, M move, Seat seat); // Ok(newState) or Rejected(reason)
+    GameOutcome outcome(S state);                    // InProgress, Win(seat, reason), Draw(reason)
 }
 ```
+
+The shared types stay game-agnostic:
+
+- `Seat(int index)` (0, 1, ...) instead of X/O or white/black. The label is a display concern for each game. An index rather than a two-value enum keeps the platform from being capped at two players.
+- `GameOutcome` is a sealed type (`InProgress`, `Win(Seat winner, OutcomeReason reason)`, `Draw(OutcomeReason reason)`) rather than an enum like `WIN_X`. Sealing keeps the *kinds* of outcome fixed, so the compiler checks every `switch` over an outcome for completeness.
+- Reasons are game-specific, so they are interfaces with a `code()`, implemented by each game's own enums. The core never needs to know every game's reasons, and the platform only stores and sends `code()`.
+  - `OutcomeReason`: `TicTacToeOutcome` (`THREE_IN_A_ROW`, `BOARD_FULL`), later chess (`CHECKMATE`, `STALEMATE`, `REPETITION`)
+  - `RejectionReason`: `CommonRejection` (`NOT_YOUR_TURN`, `GAME_OVER`, `INVALID_SEAT`) is shared, and each game adds its own (`TicTacToeRejection`: `SQUARE_OCCUPIED`, `OUT_OF_BOUNDS`)
+  - Not sealed on purpose: sealing would make the core list, and so depend on, every game's enum. Enum constants rather than strings mean a typo in a reason doesn't compile.
+- `GameRules.outcome` reports only endings the board decides. Resignation, timeouts, and forfeits are platform events that `GameService` handles.
+- **N-player scope:** the *data model* supports any number of players now (seat indexes, a `GamePlayer` join table, `minPlayers`/`maxPlayers`), because changing a schema later is expensive. *Behaviour* that only N-player or hidden-information games need (non-rotating turn order, rankings or teams, per-player views of state) is deferred until a game needs it (see Phase 9). Tic-tac-toe and chess wouldn't exercise it, so it would be untested abstraction.
 
 Swapping in chess later means writing `ChessRules` (or wrapping a library such as `chesslib`) and a new board component. The networking, auth, matchmaking, and persistence code stays the same.
 
@@ -55,6 +68,20 @@ Key decisions:
 | WebSocket protocol | **STOMP over WebSocket** (`spring-boot-starter-websocket`, `@stomp/stompjs` on the client) | Gives topics/subscriptions and integrates with Spring Security's message-level authorization. Optionally build a raw `TextWebSocketHandler` spike first to see what STOMP abstracts away. |
 | Source of truth | **Server-authoritative** | Clients send *intents* ("place X at 4"); the server validates turn, legality, and membership, then broadcasts the new state. The client never decides who won. |
 | Persistence | JPA entities `User`, `Game`, `Move` | Moves are stored so a game can be reloaded after refresh or reconnect. |
+| Scaling | **Single node, scale-ready habits** | Not planning to scale out, but nothing should block it. See [Scaling notes](#scaling-notes). |
+
+### Scaling notes
+
+This project runs on one server. These habits keep a second server possible without building infrastructure that isn't needed yet.
+
+| Piece | Single-node default (what we use) | Swap to scale out | Habit to keep now |
+|---|---|---|---|
+| Game rules | Pure `GameRules` functions | Nothing to change | Keep rules stateless and free of framework code |
+| HTTP sessions | In-memory (Tomcat) | Spring Session + Redis (config change) | Only touch sessions through `HttpSession` / Spring Security, never a custom static store |
+| STOMP broker | `enableSimpleBroker` (in-memory) | `enableStompBrokerRelay` to RabbitMQ or ActiveMQ | Send through `SimpMessagingTemplate` and `/topic/...` / `/user/...` destinations; never hold references to other users' sessions |
+| Live game state | Database | Database, optionally with a shared cache | The database is the source of truth. Any in-memory `Map<gameId, ...>` is only a cache. |
+| Database | H2 | Postgres | Avoid H2-specific SQL |
+| Concurrent moves | `@Version` optimistic locking on `Game` | Same | Needed even on one node: two tabs or a double-click can race, which could let a player move twice |
 
 ### Phases
 
@@ -71,8 +98,9 @@ Spring Security, Spring's WebSocket support, React, and Hibernate handle much of
 
 #### Phase 1: Local game, no networking
 - [ ] `GameRules` interface + `TicTacToeRules` with full unit tests (wins, draws, illegal moves, moving out of turn)
-- [ ] React board component that plays a local hot-seat game against itself
-- **Learning goal:** a clean, framework-free game core that the rest of the system calls into
+- [ ] Thin, stateless REST endpoint (e.g. `POST /api/local/move` with `{state, move, side}`) that calls `TicTacToeRules` and returns the `MoveResult`. No persistence or auth yet.
+- [ ] React board component that plays a local hot-seat game through that endpoint. The board only renders state and sends move intents; it has no rules logic of its own (no TypeScript copy of the rules).
+- **Learning goal:** a clean, framework-free game core that the rest of the system calls into. Rules exist only in Java from day one, and the "intent in, new state out" shape carries over to Phase 5, where STOMP replaces REST and the board component stays the same.
 
 #### Phase 2: Users and authentication
 - [ ] Add `spring-boot-starter-security`
@@ -100,7 +128,10 @@ Spring Security, Spring's WebSocket support, React, and Hibernate handle much of
 - **Learning goal:** why cookie-based auth needs CSRF defenses, and how the synchronizer/double-submit token pattern works
 
 #### Phase 4: Lobby and matchmaking (REST)
-- [ ] `Game` entity: id, player X, player O, status (`WAITING`, `IN_PROGRESS`, `FINISHED`), board state, whose turn, winner
+- [ ] `Game` entity: id, status (`WAITING`, `IN_PROGRESS`, `FINISHED`), board state, seat to move, result (winning seat or draw, plus a reason that can come from the rules, such as three in a row, or from the platform, such as resignation or timeout), and a `@Version` column for optimistic locking
+- [ ] `GamePlayer` join entity: game, user, seat index. Add unique constraints on (game, seat) and (game, user). Tic-tac-toe only ever has two rows, but a join table means N-player games are a code change, not a schema migration.
+- [ ] A game starts once it has `minPlayers()` players and accepts no more than `maxPlayers()` (both 2 for tic-tac-toe)
+- [ ] **Race on join:** two users joining the same `WAITING` game at once must not take the same seat or exceed `maxPlayers()`. The (game, seat) unique constraint is the database-level backstop. Test it with concurrent requests and confirm one gets a conflict (409).
 - [ ] `POST /api/games` (create), `GET /api/games?status=WAITING` (list open games), `POST /api/games/{id}/join`, `GET /api/games/{id}`
 - [ ] **Authorization (IDOR):** a user can only act on games they belong to. Test that user C gets 403 on a game between A and B.
 - [ ] Use random UUIDs for game IDs rather than sequential numbers
@@ -116,6 +147,7 @@ Spring Security, Spring's WebSocket support, React, and Hibernate handle much of
 - [ ] The WebSocket handshake reuses the HTTP session cookie, so the `Principal` is available in message handlers
 - [ ] Message-level security (`@EnableWebSocketSecurity` / `AuthorizationManager<Message<?>>`): require auth for all messages, and check game membership on both `SEND` and `SUBSCRIBE`
 - [ ] Server-side move validation: right player, right turn, legal square, game in progress. Never trust the client's board.
+- [ ] **Race on move:** two moves for the same game arriving together (two tabs, a double-click) must not both apply. Rely on the `@Version` column, catch `OptimisticLockingFailureException`, and send the loser an error on `/user/queue/errors`. Test it with two concurrent STOMP clients.
 - [ ] Handle reconnects: on (re)subscribe, the client fetches current state via `GET /api/games/{id}`
 - [ ] Handle disconnects: listen for `SessionDisconnectEvent`; decide on a forfeit timeout or just mark the player as away
 - [ ] Vite: add `ws: true` to a `/ws` proxy entry in `frontend/vite.config.ts`
@@ -154,6 +186,7 @@ Spring Security, Spring's WebSocket support, React, and Hibernate handle much of
 #### Phase 9 (optional): Stretch goals
 - [ ] **JWT comparison:** add a second auth mode with a short-lived access token in memory and a refresh token in an `HttpOnly` cookie. Compare the CSRF and XSS trade-offs against sessions.
 - [ ] Swap tic-tac-toe for chess via the `GameRules` interface
+- [ ] **A game with hidden information or more than two players** (a simple card game, for example). Design the deferred behaviour then: which seats may move, rankings, and a per-player view such as `V view(S state, Seat viewer)`. Security exercise: broadcasting full state on `/topic/games/{id}` leaks every player's hand to anyone reading the socket traffic. Show the leak, then fix it with per-user destinations (`/user/queue/...`).
 - [ ] Spectator mode (read-only subscriptions) and a game clock
 - [ ] Run [OWASP ZAP](https://www.zaproxy.org/) against the app and fix what it finds
 - [ ] Deploy behind HTTPS (cookies with `Secure`, HSTS header)
