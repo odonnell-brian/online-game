@@ -17,7 +17,6 @@ A two-player online board game (Spring Boot API, React frontend) built to learn 
 - Game rules exist only in Java. The frontend shows state and sends moves; it never decides whether a move is legal or who won.
 - `Idea` is leftover template code that will be removed once the Phase 1 board works. Use it as a reference for patterns, but don't extend it or fix it.
 - The "See it break" steps add vulnerabilities on purpose. Do them on a throwaway branch and never merge that code into `main`.
-- Otherwise, commit directly to `main` unless there is a specific reason to branch. Commit and push only when asked.
 
 ## Checks
 - Backend, from the root: `mvn test`
