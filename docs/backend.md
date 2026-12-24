@@ -91,7 +91,7 @@ To map a new exception, add an `@ExceptionHandler` method that returns a `Proble
 - `IdeaRepository extends JpaRepository<Idea, Long>` is only an interface. Spring generates the implementation at startup, giving you `save`, `findAll`, `findById`, `deleteById`, and so on.
 - Custom queries can be added as derived methods, for example `List<Idea> findByTitleContainingIgnoreCase(String q)`, with no SQL needed.
 - `Idea` is mapped with `@Entity`. The id uses `@GeneratedValue(strategy = IDENTITY)`, so the database assigns it. `createdAt` is initialized when the object is constructed.
-- `spring.jpa.hibernate.ddl-auto=update` makes Hibernate create or alter tables from the entity on startup. That is convenient for local development and not appropriate for production, where you would use migrations (Flyway or Liquibase).
+- `spring.jpa.hibernate.ddl-auto=update` makes Hibernate create or alter tables from the entity on startup. That is convenient for local development and not appropriate for production, where you would use migrations. The plan is to replace it with Flyway at the start of Phase 2.
 - `spring.jpa.open-in-view=false` keeps the Hibernate session from staying open during view rendering. It is the safer default for an API.
 
 ### Database (H2)

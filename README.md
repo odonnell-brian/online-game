@@ -67,7 +67,9 @@ Key decisions:
 | Password storage | `BCryptPasswordEncoder` (or Argon2) | Never store or log plaintext passwords. |
 | WebSocket protocol | **STOMP over WebSocket** (`spring-boot-starter-websocket`, `@stomp/stompjs` on the client) | Gives topics/subscriptions and integrates with Spring Security's message-level authorization. Optionally build a raw `TextWebSocketHandler` spike first to see what STOMP abstracts away. |
 | Source of truth | **Server-authoritative** | Clients send *intents* ("place X at 4"); the server validates turn, legality, and membership, then broadcasts the new state. The client never decides who won. |
-| Persistence | JPA entities `User`, `Game`, `Move` | Moves are stored so a game can be reloaded after refresh or reconnect. |
+| Persistence | JPA entities `User`, `Game`, `GamePlayer`, `Move` | `Game` holds the current board, so a game can be reloaded after refresh or reconnect. `Move` keeps the history of how it got there. |
+| Schema changes | **Flyway from Phase 2**, with `ddl-auto=validate` | Starts before the first tables worth keeping, so every change is versioned and existing data is preserved. Adding it later would mean writing a baseline for a schema Hibernate generated. |
+| Identifiers | **Random UUIDs** for users and games | IDs spread to every table, URL and client, so they are expensive to change later. UUIDs also cannot be guessed by counting. They do not replace authorization checks. |
 | Scaling | **Single node, scale-ready habits** | Not planning to scale out, but nothing should block it. See [Scaling notes](#scaling-notes). |
 
 ### Scaling notes
@@ -91,20 +93,26 @@ Spring Security, Spring's WebSocket support, React, and Hibernate handle much of
 
 #### Phase 0: Clean up the template
 - [x] Upgrade to current releases: Java 25 (LTS), Spring Boot 4.2 (Spring Framework 7, Spring Security 7, Hibernate 7, Jackson 3), Node 26 (LTS), React 19, Vite 8, Vitest 5, TypeScript 7
-- [ ] Remove the `Idea` feature (entity, repository, service, controller, frontend components) or keep it briefly as a reference
+- [ ] Remove the `Idea` template feature completely (entity, repository, service, controller, frontend components, tests, and its sections in the docs). It stays as a reference until the Phase 1 board works, and goes before Phase 2 starts.
 - [x] Rename the project from its template name: package `com.brian.onlinegame`, main class `OnlineGameApplication`, Maven artifact and npm packages `online-game`
 - [ ] Turn off verbose error output that leaks internals: `server.error.include-message` and `include-binding-errors` (keep the custom `GlobalExceptionHandler` controlling responses)
 - [ ] Plan to disable or lock down the H2 console once Spring Security is added (it is an unauthenticated SQL shell)
 
 #### Phase 1: Local game, no networking
+
+Detailed steps and progress: [phase-1.md](docs/phase-1.md).
+
 - [ ] `GameRules` interface + `TicTacToeRules` with full unit tests (wins, draws, illegal moves, moving out of turn)
 - [ ] Thin, stateless REST endpoint (e.g. `POST /api/local/move` with `{state, move, side}`) that calls `TicTacToeRules` and returns the `MoveResult`. No persistence or auth yet.
 - [ ] React board component that plays a local hot-seat game through that endpoint. The board only renders state and sends move intents; it has no rules logic of its own (no TypeScript copy of the rules).
 - **Learning goal:** a clean, framework-free game core that the rest of the system calls into. Rules exist only in Java from day one, and the "intent in, new state out" shape carries over to Phase 5, where STOMP replaces REST and the board component stays the same.
 
 #### Phase 2: Users and authentication
+- [ ] **Add Flyway before creating any tables.** Put migrations in `src/main/resources/db/migration/`, starting with `V1__create_users.sql`, and change `ddl-auto=update` to `validate` so Hibernate checks the schema but never changes it. Use standard SQL, because Phase 8 moves to Postgres. Delete the local `data/` folder first: Flyway refuses to start on a database that already has tables it did not create.
 - [ ] Add `spring-boot-starter-security`
-- [ ] `User` entity (username, password hash, created at) and `UserRepository`
+- [ ] `User` entity (UUID id, username as typed, lowercase username, password hash, created at) and `UserRepository`. Other tables reference the id, never the username.
+- [ ] **Case-insensitive usernames:** put the unique constraint on the lowercase username, so `Brian` and `brian` cannot both register, and look users up by it at login. Show the original everywhere else. Lowercase with `Locale.ROOT`, in one place, so the result does not depend on the server's language settings.
+- [ ] **Race on register:** two signups for the same name can both pass an "is it taken?" check. Let the unique constraint decide, and turn the violation into a 409. Test that `Brian` then `brian` gets a 409, and that logging in as `BRIAN` works.
 - [ ] `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/me`
 - [ ] Session cookie settings: `HttpOnly`, `SameSite=Lax`, `Secure` (when on HTTPS)
 - [ ] For a JSON login endpoint (instead of Spring's built-in form login), save the `SecurityContext` to the session yourself. Since Spring Security 6 this is no longer automatic, and skipping it makes login appear to work while the next request comes back unauthenticated. See [security-internals.md](docs/security-internals.md#2-authentication-flow).
@@ -128,13 +136,13 @@ Spring Security, Spring's WebSocket support, React, and Hibernate handle much of
 - **Learning goal:** why cookie-based auth needs CSRF defenses, and how the synchronizer/double-submit token pattern works
 
 #### Phase 4: Lobby and matchmaking (REST)
-- [ ] `Game` entity: id, status (`WAITING`, `IN_PROGRESS`, `FINISHED`), board state, seat to move, result (winning seat or draw, plus a reason that can come from the rules, such as three in a row, or from the platform, such as resignation or timeout), and a `@Version` column for optimistic locking
+- [ ] `Game` entity: UUID id, game type (a stable code such as `TIC_TAC_TOE`, which selects the `GameRules` to use), status (`WAITING`, `IN_PROGRESS`, `FINISHED`), board state, seat to move, result (winning seat or draw, plus a reason that can come from the rules, such as three in a row, or from the platform, such as resignation or timeout), and a `@Version` column for optimistic locking
 - [ ] `GamePlayer` join entity: game, user, seat index. Add unique constraints on (game, seat) and (game, user). Tic-tac-toe only ever has two rows, but a join table means N-player games are a code change, not a schema migration.
+- [ ] `Move` entity: game, move number (starting at 1), seat, the move itself, created at. Add a unique constraint on (game, move number). The seat leads to the user through `GamePlayer`. Store the move in a format each game defines, so chess does not need new columns. The table is created here and first written to in Phase 5.
 - [ ] A game starts once it has `minPlayers()` players and accepts no more than `maxPlayers()` (both 2 for tic-tac-toe)
 - [ ] **Race on join:** two users joining the same `WAITING` game at once must not take the same seat or exceed `maxPlayers()`. The (game, seat) unique constraint is the database-level backstop. Test it with concurrent requests and confirm one gets a conflict (409).
 - [ ] `POST /api/games` (create), `GET /api/games?status=WAITING` (list open games), `POST /api/games/{id}/join`, `GET /api/games/{id}`
 - [ ] **Authorization (IDOR):** a user can only act on games they belong to. Test that user C gets 403 on a game between A and B.
-- [ ] Use random UUIDs for game IDs rather than sequential numbers
 - [ ] Frontend lobby page: list open games, create, join
 - **Learning goal:** authentication (who are you) vs. authorization (what are you allowed to touch)
 
@@ -147,6 +155,7 @@ Spring Security, Spring's WebSocket support, React, and Hibernate handle much of
 - [ ] The WebSocket handshake reuses the HTTP session cookie, so the `Principal` is available in message handlers
 - [ ] Message-level security (`@EnableWebSocketSecurity` / `AuthorizationManager<Message<?>>`): require auth for all messages, and check game membership on both `SEND` and `SUBSCRIBE`
 - [ ] Server-side move validation: right player, right turn, legal square, game in progress. Never trust the client's board.
+- [ ] Save each accepted move to `Move` in the same transaction that updates `Game`, so the history and the board cannot disagree. Broadcast only after the transaction commits.
 - [ ] **Race on move:** two moves for the same game arriving together (two tabs, a double-click) must not both apply. Rely on the `@Version` column, catch `OptimisticLockingFailureException`, and send the loser an error on `/user/queue/errors`. Test it with two concurrent STOMP clients.
 - [ ] Handle reconnects: on (re)subscribe, the client fetches current state via `GET /api/games/{id}`
 - [ ] Handle disconnects: listen for `SessionDisconnectEvent`; decide on a forfeit timeout or just mark the player as away
@@ -174,12 +183,12 @@ Spring Security, Spring's WebSocket support, React, and Hibernate handle much of
 - **Learning goal:** stored XSS, output encoding vs. input validation, and CSP as defense in depth
 
 #### Phase 8: SQL injection
-- [ ] **First, switch H2 to Postgres in Docker.** Add a `compose.yaml` with a `postgres` service, swap the `h2` dependency for `org.postgresql:postgresql`, and update `spring.datasource.*`. Postgres behaves more like a real target, and the least-privilege step below only means something with real database roles. Spring Boot's Docker Compose support (`spring-boot-docker-compose`) can start the container for you on `mvn spring-boot:run`.
+- [ ] **First, switch H2 to Postgres in Docker.** Add a `compose.yaml` with a `postgres` service, swap the `h2` dependency for `org.postgresql:postgresql`, and update `spring.datasource.*`. Check that the Flyway migrations run on Postgres, and add Flyway's Postgres module. Postgres behaves more like a real target, and the least-privilege step below only means something with real database roles. Spring Boot's Docker Compose support (`spring-boot-docker-compose`) can start the container for you on `mvn spring-boot:run`.
 - [ ] Add a feature that needs a query with user input, such as player search (`GET /api/users?search=...`) or match history filtering and sorting
 - [ ] **See it break:** on a throwaway branch, build the query with string concatenation through `JdbcTemplate` or `EntityManager.createNativeQuery("... WHERE username LIKE '%" + search + "%'")`. Exploit it with `' OR '1'='1` and a `UNION SELECT` that dumps password hashes.
 - [ ] **Fix it:** parameterized queries (Spring Data derived queries, `@Query` with named parameters, or `?` placeholders in `JdbcTemplate`)
 - [ ] The subtle case: **`ORDER BY` columns cannot be parameterized.** Map a user-supplied sort key to an allowlist of column names.
-- [ ] Least privilege: create a Postgres role for the app that can `SELECT`/`INSERT`/`UPDATE`/`DELETE` but not `DROP` or `ALTER`, and keep schema changes under a separate admin role (a natural point to introduce Flyway migrations instead of `ddl-auto=update`). Re-run the injection payloads and see what the attacker can and cannot do now.
+- [ ] Least privilege: create a Postgres role for the app that can `SELECT`/`INSERT`/`UPDATE`/`DELETE` but not `DROP` or `ALTER`, and keep schema changes under a separate admin role (Flyway runs as the admin role, the app as the restricted one). Re-run the injection payloads and see what the attacker can and cannot do now.
 - [ ] Tests: a repository/controller test that passes injection payloads and asserts they are treated as literal strings
 - **Learning goal:** why JPA protects you by default, and the specific places where it stops protecting you
 
@@ -227,6 +236,7 @@ More detailed guides are in [docs/](docs/):
 
 - [backend.md](docs/backend.md): backend layout, entry points, and how each piece is wired to Spring
 - [frontend.md](docs/frontend.md): frontend layout, entry points, and tooling
+- [phase-1.md](docs/phase-1.md): detailed steps, progress and decisions for Phase 1
 - [security-internals.md](docs/security-internals.md): what the frameworks do for security behind the scenes, and exercises for learning it
 
 ## Prerequisites
@@ -321,6 +331,9 @@ spring.datasource.url=jdbc:h2:mem:onlinegame;DB_CLOSE_DELAY=-1
 ├── src/main/
 │   ├── java/com/brian/onlinegame/
 │   │   ├── OnlineGameApplication.java       Backend entry point
+│   │   ├── core/                              Game core: plain Java, no Spring
+│   │   │   ├── GameRules.java                 The contract each game implements
+│   │   │   └── model/                         Types shared by every game (Seat, GameOutcome, ...)
 │   │   ├── model/Idea.java                    JPA entity + validation rules
 │   │   ├── repository/IdeaRepository.java     Spring Data repository
 │   │   ├── service/IdeaService.java           Business logic (create, vote)
