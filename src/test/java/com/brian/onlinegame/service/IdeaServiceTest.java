@@ -34,16 +34,14 @@ class IdeaServiceTest {
     @Test
     void getIdeas_sortsByVotesDescThenCreatedAtAsc() {
         Idea idea = idea("A");
-        when(repository.findAll(org.mockito.ArgumentMatchers.any(Sort.class)))
-                .thenReturn(List.of(idea));
+        when(repository.findAll(org.mockito.ArgumentMatchers.any(Sort.class))).thenReturn(List.of(idea));
 
         List<Idea> result = service.getIdeas();
 
         assertThat(result).containsExactly(idea);
         ArgumentCaptor<Sort> sort = ArgumentCaptor.forClass(Sort.class);
         verify(repository).findAll(sort.capture());
-        assertThat(sort.getValue())
-                .isEqualTo(Sort.by(Sort.Order.desc("votes"), Sort.Order.asc("createdAt")));
+        assertThat(sort.getValue()).isEqualTo(Sort.by(Sort.Order.desc("votes"), Sort.Order.asc("createdAt")));
     }
 
     @Test
@@ -71,9 +69,7 @@ class IdeaServiceTest {
         when(repository.incrementVotes(99L, VOTABLE)).thenReturn(0);
         when(repository.existsById(99L)).thenReturn(false);
 
-        assertThatThrownBy(() -> service.vote(99L))
-                .isInstanceOf(IdeaNotFoundException.class)
-                .hasMessage("Idea 99 not found.");
+        assertThatThrownBy(() -> service.vote(99L)).isInstanceOf(IdeaNotFoundException.class).hasMessage("Idea 99 not found.");
     }
 
     @Test
@@ -82,9 +78,7 @@ class IdeaServiceTest {
         when(repository.existsById(3L)).thenReturn(true);
 
         // TODO: switch to the 409 exception once it exists
-        assertThatThrownBy(() -> service.vote(3L))
-                .isInstanceOf(IllegalArgumentException.class)
-                .hasMessage("Idea no longer votable.");
+        assertThatThrownBy(() -> service.vote(3L)).isInstanceOf(IllegalArgumentException.class).hasMessage("Idea no longer votable.");
     }
 
     @Test
@@ -92,9 +86,7 @@ class IdeaServiceTest {
         when(repository.incrementVotes(7L, VOTABLE)).thenReturn(1);
         when(repository.findById(7L)).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> service.vote(7L))
-                .isInstanceOf(IdeaNotFoundException.class)
-                .hasMessage("Idea 7 not found.");
+        assertThatThrownBy(() -> service.vote(7L)).isInstanceOf(IdeaNotFoundException.class).hasMessage("Idea 7 not found.");
     }
 
     private static Idea idea(String title) {

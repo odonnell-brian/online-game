@@ -38,8 +38,7 @@ public class IdeaApiController {
     }
 
     @PostMapping("/{id}/status")
-    public IdeaResponse changeStatus(
-            @PathVariable Long id, @Valid @RequestBody IdeaStatusRequest request) {
+    public IdeaResponse changeStatus(@PathVariable Long id, @Valid @RequestBody IdeaStatusRequest request) {
         return IdeaResponse.fromIdea(ideaService.changeStatus(id, request.status()));
     }
 }

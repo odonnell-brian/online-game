@@ -18,9 +18,7 @@ class SeatTest {
     @ParameterizedTest
     @ValueSource(ints = {-1, Integer.MIN_VALUE})
     void rejectsNegativeIndex(int index) {
-        assertThatThrownBy(() -> new Seat(index))
-                .isInstanceOf(IllegalArgumentException.class)
-                .hasMessageContaining(String.valueOf(index));
+        assertThatThrownBy(() -> new Seat(index)).isInstanceOf(IllegalArgumentException.class).hasMessageContaining(String.valueOf(index));
     }
 
     @Test

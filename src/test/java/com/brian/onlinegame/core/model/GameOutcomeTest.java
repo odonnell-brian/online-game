@@ -51,23 +51,17 @@ class GameOutcomeTest {
 
     @Test
     void winRejectsNullWinner() {
-        assertThatThrownBy(() -> new Win(null, TestReason.LINE))
-                .isInstanceOf(NullPointerException.class)
-                .hasMessage("winner");
+        assertThatThrownBy(() -> new Win(null, TestReason.LINE)).isInstanceOf(NullPointerException.class).hasMessage("winner");
     }
 
     @Test
     void winRejectsNullReason() {
-        assertThatThrownBy(() -> new Win(new Seat(0), null))
-                .isInstanceOf(NullPointerException.class)
-                .hasMessage("reason");
+        assertThatThrownBy(() -> new Win(new Seat(0), null)).isInstanceOf(NullPointerException.class).hasMessage("reason");
     }
 
     @Test
     void drawRejectsNullReason() {
-        assertThatThrownBy(() -> new Draw(null))
-                .isInstanceOf(NullPointerException.class)
-                .hasMessage("reason");
+        assertThatThrownBy(() -> new Draw(null)).isInstanceOf(NullPointerException.class).hasMessage("reason");
     }
 
     @Test
@@ -76,8 +70,8 @@ class GameOutcomeTest {
     }
 
     /**
-     * Compiles only because {@code GameOutcome} is sealed: the switch has no default branch. If a
-     * new kind of outcome is added, this stops compiling until it is handled.
+     * Compiles only because {@code GameOutcome} is sealed: the switch has no default branch. If a new kind of outcome is added, this stops
+     * compiling until it is handled.
      */
     @Test
     void switchOverOutcomeIsExhaustive() {
@@ -89,8 +83,7 @@ class GameOutcomeTest {
     private static String describe(GameOutcome outcome) {
         return switch (outcome) {
             case InProgress() -> "in progress";
-            case Win(Seat winner, OutcomeReason reason) ->
-                    "seat " + winner.index() + " won: " + reason.code();
+            case Win(Seat winner, OutcomeReason reason) -> "seat " + winner.index() + " won: " + reason.code();
             case Draw(OutcomeReason reason) -> "draw: " + reason.code();
         };
     }

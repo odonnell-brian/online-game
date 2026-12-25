@@ -5,8 +5,7 @@ import java.util.Objects;
 /**
  * The result of trying to make a move: either the new state, or the reason the move was rejected.
  *
- * <p>Sealed so callers handle both cases; a {@code switch} over a {@code MoveResult} needs no
- * {@code default} branch.
+ * <p>Sealed so callers handle both cases; a {@code switch} over a {@code MoveResult} needs no {@code default} branch.
  *
  * @param <S> the game state type
  */

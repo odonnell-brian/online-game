@@ -21,7 +21,6 @@ public record TicTacToeState(List<Cell> cells, Seat toMove) {
 
         cells = List.copyOf(cells);
         if (cells.size() != NUM_CELLS)
-            throw new IllegalArgumentException(
-                    "Exactly %d cells required; received %d".formatted(NUM_CELLS, cells.size()));
+            throw new IllegalArgumentException("Exactly %d cells required; received %d".formatted(NUM_CELLS, cells.size()));
     }
 }

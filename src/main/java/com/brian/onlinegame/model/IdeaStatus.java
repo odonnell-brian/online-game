@@ -32,8 +32,6 @@ public enum IdeaStatus {
     }
 
     public static Set<IdeaStatus> getNonTerminalStatuses() {
-        return Arrays.stream(IdeaStatus.values())
-                .filter(Predicate.not(IdeaStatus::isTerminal))
-                .collect(Collectors.toSet());
+        return Arrays.stream(IdeaStatus.values()).filter(Predicate.not(IdeaStatus::isTerminal)).collect(Collectors.toSet());
     }
 }

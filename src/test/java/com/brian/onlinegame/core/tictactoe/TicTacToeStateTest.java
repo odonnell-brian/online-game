@@ -28,8 +28,7 @@ class TicTacToeStateTest {
     @ParameterizedTest
     @ValueSource(ints = {0, 8, 10})
     void rejectsABoardWithoutExactlyNineCells(int size) {
-        assertThatThrownBy(() -> new TicTacToeState(emptyCells(size), FIRST))
-                .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> new TicTacToeState(emptyCells(size), FIRST)).isInstanceOf(IllegalArgumentException.class);
     }
 
     @Test
@@ -46,8 +45,7 @@ class TicTacToeStateTest {
     void cellsCannotBeChangedThroughTheState() {
         TicTacToeState state = new TicTacToeState(emptyCells(9), FIRST);
 
-        assertThatThrownBy(() -> state.cells().set(0, new Cell.Marked(FIRST)))
-                .isInstanceOf(UnsupportedOperationException.class);
+        assertThatThrownBy(() -> state.cells().set(0, new Cell.Marked(FIRST))).isInstanceOf(UnsupportedOperationException.class);
     }
 
     @Test
@@ -55,12 +53,9 @@ class TicTacToeStateTest {
         List<Cell> withNullCell = emptyCells(9);
         withNullCell.set(4, null);
 
-        assertThatThrownBy(() -> new TicTacToeState(null, FIRST))
-                .isInstanceOf(NullPointerException.class);
-        assertThatThrownBy(() -> new TicTacToeState(withNullCell, FIRST))
-                .isInstanceOf(NullPointerException.class);
-        assertThatThrownBy(() -> new TicTacToeState(emptyCells(9), null))
-                .isInstanceOf(NullPointerException.class);
+        assertThatThrownBy(() -> new TicTacToeState(null, FIRST)).isInstanceOf(NullPointerException.class);
+        assertThatThrownBy(() -> new TicTacToeState(withNullCell, FIRST)).isInstanceOf(NullPointerException.class);
+        assertThatThrownBy(() -> new TicTacToeState(emptyCells(9), null)).isInstanceOf(NullPointerException.class);
     }
 
     /** A changeable list, so tests can try to modify it. */

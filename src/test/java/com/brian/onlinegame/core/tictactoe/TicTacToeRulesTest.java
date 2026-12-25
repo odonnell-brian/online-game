@@ -20,8 +20,8 @@ import java.util.List;
 import java.util.stream.Stream;
 
 /**
- * Boards are written as 9 characters, row by row: {@code 0} and {@code 1} are squares marked by
- * that seat, and {@code .} is an empty square.
+ * Boards are written as 9 characters, row by row: {@code 0} and {@code 1} are squares marked by that seat, and {@code .} is an empty
+ * square.
  */
 class TicTacToeRulesTest {
 
@@ -62,24 +62,26 @@ class TicTacToeRulesTest {
         List<Cell> cells = new ArrayList<>(Collections.nCopies(9, new Cell.Empty()));
         line.forEach(square -> cells.set(square, new Cell.Marked(seat)));
 
-        assertThat(rules.outcome(new TicTacToeState(cells, SEAT_0)))
-                .isEqualTo(new GameOutcome.Win(seat, TicTacToeOutcome.THREE_IN_A_ROW));
+        assertThat(rules.outcome(new TicTacToeState(cells, SEAT_0))).isEqualTo(new GameOutcome.Win(seat, TicTacToeOutcome.THREE_IN_A_ROW));
     }
 
     static Stream<Arguments> winningLines() {
         List<List<Integer>> lines =
                 List.of(
-                        List.of(0, 1, 2), List.of(3, 4, 5), List.of(6, 7, 8),
-                        List.of(0, 3, 6), List.of(1, 4, 7), List.of(2, 5, 8),
-                        List.of(0, 4, 8), List.of(2, 4, 6));
-        return Stream.of(SEAT_0, SEAT_1)
-                .flatMap(seat -> lines.stream().map(line -> Arguments.of(seat, line)));
+                        List.of(0, 1, 2),
+                        List.of(3, 4, 5),
+                        List.of(6, 7, 8),
+                        List.of(0, 3, 6),
+                        List.of(1, 4, 7),
+                        List.of(2, 5, 8),
+                        List.of(0, 4, 8),
+                        List.of(2, 4, 6));
+        return Stream.of(SEAT_0, SEAT_1).flatMap(seat -> lines.stream().map(line -> Arguments.of(seat, line)));
     }
 
     @Test
     void fullBoardWithNoLineIsADraw() {
-        assertThat(rules.outcome(state(DRAWN, SEAT_1)))
-                .isEqualTo(new GameOutcome.Draw(TicTacToeOutcome.BOARD_FULL));
+        assertThat(rules.outcome(state(DRAWN, SEAT_1))).isEqualTo(new GameOutcome.Draw(TicTacToeOutcome.BOARD_FULL));
     }
 
     @Test
@@ -88,8 +90,7 @@ class TicTacToeRulesTest {
 
         TicTacToeState finished = applyLegal(oneSquareLeft, 8, SEAT_0);
 
-        assertThat(rules.outcome(finished))
-                .isEqualTo(new GameOutcome.Win(SEAT_0, TicTacToeOutcome.THREE_IN_A_ROW));
+        assertThat(rules.outcome(finished)).isEqualTo(new GameOutcome.Win(SEAT_0, TicTacToeOutcome.THREE_IN_A_ROW));
     }
 
     // Legal moves
@@ -152,8 +153,7 @@ class TicTacToeRulesTest {
 
     @Test
     void gameOverIsReportedBeforeAnInvalidSeat() {
-        assertRejected(
-                state(WON_BY_SEAT_0, SEAT_1), 8, SEAT_NOT_IN_GAME, CommonRejection.GAME_OVER);
+        assertRejected(state(WON_BY_SEAT_0, SEAT_1), 8, SEAT_NOT_IN_GAME, CommonRejection.GAME_OVER);
     }
 
     @Test
@@ -176,14 +176,7 @@ class TicTacToeRulesTest {
     // Helpers
 
     private static TicTacToeState state(String board, Seat toMove) {
-        List<Cell> cells =
-                board.chars()
-                        .<Cell>mapToObj(
-                                c ->
-                                        c == '.'
-                                                ? new Cell.Empty()
-                                                : new Cell.Marked(new Seat(c - '0')))
-                        .toList();
+        List<Cell> cells = board.chars().<Cell>mapToObj(c -> c == '.' ? new Cell.Empty() : new Cell.Marked(new Seat(c - '0'))).toList();
         return new TicTacToeState(cells, toMove);
     }
 
@@ -195,9 +188,7 @@ class TicTacToeRulesTest {
         };
     }
 
-    private void assertRejected(
-            TicTacToeState state, int square, Seat seat, RejectionReason expected) {
-        assertThat(rules.apply(state, new TicTacToeMove(square), seat))
-                .isEqualTo(new MoveResult.Rejected<TicTacToeState>(expected));
+    private void assertRejected(TicTacToeState state, int square, Seat seat, RejectionReason expected) {
+        assertThat(rules.apply(state, new TicTacToeMove(square), seat)).isEqualTo(new MoveResult.Rejected<TicTacToeState>(expected));
     }
 }

@@ -16,8 +16,6 @@ class TicTacToeReasonCodesTest {
 
     @Test
     void outcomeCodesAreStable() {
-        assertThat(TicTacToeOutcome.values())
-                .extracting(TicTacToeOutcome::code)
-                .containsExactlyInAnyOrder("THREE_IN_A_ROW", "BOARD_FULL");
+        assertThat(TicTacToeOutcome.values()).extracting(TicTacToeOutcome::code).containsExactlyInAnyOrder("THREE_IN_A_ROW", "BOARD_FULL");
     }
 }

@@ -38,8 +38,7 @@ class IdeaApiControllerTest {
 
     @Test
     void list_returnsIdeasFromService() throws Exception {
-        when(ideaService.getIdeas())
-                .thenReturn(List.of(idea(1L, "First", 3), idea(2L, "Second", 1)));
+        when(ideaService.getIdeas()).thenReturn(List.of(idea(1L, "First", 3), idea(2L, "Second", 1)));
 
         mvc.perform(get("/api/ideas"))
                 .andExpect(status().isOk())
@@ -54,10 +53,7 @@ class IdeaApiControllerTest {
     void create_returns201WithSavedIdea() throws Exception {
         when(ideaService.createIdea(any(Idea.class))).thenReturn(idea(10L, "Ship it", 0));
 
-        mvc.perform(
-                        post("/api/ideas")
-                                .contentType(MediaType.APPLICATION_JSON)
-                                .content("{\"title\":\"Ship it\",\"description\":\"soon\"}"))
+        mvc.perform(post("/api/ideas").contentType(MediaType.APPLICATION_JSON).content("{\"title\":\"Ship it\",\"description\":\"soon\"}"))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.id").value(10))
                 .andExpect(jsonPath("$.title").value("Ship it"));
@@ -65,10 +61,7 @@ class IdeaApiControllerTest {
 
     @Test
     void create_rejectsBlankTitle() throws Exception {
-        mvc.perform(
-                        post("/api/ideas")
-                                .contentType(MediaType.APPLICATION_JSON)
-                                .content("{\"title\":\"  \"}"))
+        mvc.perform(post("/api/ideas").contentType(MediaType.APPLICATION_JSON).content("{\"title\":\"  \"}"))
                 .andExpect(status().isBadRequest());
 
         verifyNoInteractions(ideaService);
@@ -78,10 +71,7 @@ class IdeaApiControllerTest {
     void create_rejectsTitleOver200Chars() throws Exception {
         String longTitle = "x".repeat(201);
 
-        mvc.perform(
-                        post("/api/ideas")
-                                .contentType(MediaType.APPLICATION_JSON)
-                                .content("{\"title\":\"" + longTitle + "\"}"))
+        mvc.perform(post("/api/ideas").contentType(MediaType.APPLICATION_JSON).content("{\"title\":\"" + longTitle + "\"}"))
                 .andExpect(status().isBadRequest());
 
         verifyNoInteractions(ideaService);
@@ -108,10 +98,7 @@ class IdeaApiControllerTest {
 
     @Test
     void create_validationFailureReturnsProblemWithFieldErrors() throws Exception {
-        mvc.perform(
-                        post("/api/ideas")
-                                .contentType(MediaType.APPLICATION_JSON)
-                                .content("{\"title\":\"\"}"))
+        mvc.perform(post("/api/ideas").contentType(MediaType.APPLICATION_JSON).content("{\"title\":\"\"}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
                 .andExpect(jsonPath("$.status").value(400))
@@ -166,20 +153,15 @@ class IdeaApiControllerTest {
         mvc.perform(get("/api/ideas"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].status").value("OPEN"))
-                .andExpect(
-                        jsonPath("$[0].allowedStatuses", containsInAnyOrder("PLANNED", "DONE", "CLOSED")))
+                .andExpect(jsonPath("$[0].allowedStatuses", containsInAnyOrder("PLANNED", "DONE", "CLOSED")))
                 .andExpect(jsonPath("$[0].votable").value(true));
     }
 
     @Test
     void changeStatus_returnsUpdatedIdea() throws Exception {
-        when(ideaService.changeStatus(4L, IdeaStatus.PLANNED))
-                .thenReturn(idea(4L, "Planned idea", 2, IdeaStatus.PLANNED));
+        when(ideaService.changeStatus(4L, IdeaStatus.PLANNED)).thenReturn(idea(4L, "Planned idea", 2, IdeaStatus.PLANNED));
 
-        mvc.perform(
-                        post("/api/ideas/4/status")
-                                .contentType(MediaType.APPLICATION_JSON)
-                                .content("{\"status\":\"PLANNED\"}"))
+        mvc.perform(post("/api/ideas/4/status").contentType(MediaType.APPLICATION_JSON).content("{\"status\":\"PLANNED\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(4))
                 .andExpect(jsonPath("$.status").value("PLANNED"))
@@ -190,10 +172,7 @@ class IdeaApiControllerTest {
 
     @Test
     void changeStatus_missingStatusReturns400WithFieldError() throws Exception {
-        mvc.perform(
-                        post("/api/ideas/4/status")
-                                .contentType(MediaType.APPLICATION_JSON)
-                                .content("{}"))
+        mvc.perform(post("/api/ideas/4/status").contentType(MediaType.APPLICATION_JSON).content("{}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.errors[0].field").value("status"))
                 .andExpect(jsonPath("$.errors[0].message").value("must not be null"));
@@ -203,10 +182,7 @@ class IdeaApiControllerTest {
 
     @Test
     void changeStatus_unknownStatusValueReturns400() throws Exception {
-        mvc.perform(
-                        post("/api/ideas/4/status")
-                                .contentType(MediaType.APPLICATION_JSON)
-                                .content("{\"status\":\"BOGUS\"}"))
+        mvc.perform(post("/api/ideas/4/status").contentType(MediaType.APPLICATION_JSON).content("{\"status\":\"BOGUS\"}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON));
 
@@ -215,13 +191,9 @@ class IdeaApiControllerTest {
 
     @Test
     void changeStatus_unknownIdReturns404() throws Exception {
-        when(ideaService.changeStatus(99L, IdeaStatus.DONE))
-                .thenThrow(new IdeaNotFoundException(99L));
+        when(ideaService.changeStatus(99L, IdeaStatus.DONE)).thenThrow(new IdeaNotFoundException(99L));
 
-        mvc.perform(
-                        post("/api/ideas/99/status")
-                                .contentType(MediaType.APPLICATION_JSON)
-                                .content("{\"status\":\"DONE\"}"))
+        mvc.perform(post("/api/ideas/99/status").contentType(MediaType.APPLICATION_JSON).content("{\"status\":\"DONE\"}"))
                 .andExpect(status().isNotFound());
     }
 

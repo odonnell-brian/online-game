@@ -5,11 +5,11 @@ import java.util.Objects;
 /**
  * The state of a game as decided by its rules: still going, won by a seat, or drawn.
  *
- * <p>Sealed so the kinds of outcome stay fixed and every {@code switch} over an outcome is
- * exhaustive. Games add their own endings through {@link OutcomeReason}, not new cases here.
+ * <p>Sealed so the kinds of outcome stay fixed and every {@code switch} over an outcome is exhaustive. Games add their own endings through
+ * {@link OutcomeReason}, not new cases here.
  *
- * <p>Only covers endings the board decides (three in a row, checkmate, stalemate, ...). Platform
- * endings such as resignation, timeouts, and forfeits are handled outside the rules.
+ * <p>Only covers endings the board decides (three in a row, checkmate, stalemate, ...). Platform endings such as resignation, timeouts, and
+ * forfeits are handled outside the rules.
  */
 public sealed interface GameOutcome {
 

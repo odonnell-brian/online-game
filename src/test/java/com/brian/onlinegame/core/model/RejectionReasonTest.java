@@ -17,8 +17,8 @@ class RejectionReasonTest {
     }
 
     /**
-     * Codes are part of the API: clients match on them. This test fails if a constant is renamed or
-     * removed, so the change is deliberate rather than accidental.
+     * Codes are part of the API: clients match on them. This test fails if a constant is renamed or removed, so the change is deliberate
+     * rather than accidental.
      */
     @Test
     void commonRejectionCodesAreStable() {
