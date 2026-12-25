@@ -59,7 +59,9 @@ Scope: `outcome()` reports only endings the board decides. Resignation, timeouts
 - [x] `TicTacToeRules`: `minPlayers()` and `maxPlayers()` both return 2. The rest of the class is A3.
 
 ### A3. `TicTacToeRules implements GameRules<TicTacToeState, TicTacToeMove>`
-Test-first, in `src/test/java/com/brian/onlinegame/core/tictactoe/TicTacToeRulesTest.java`, in this order:
+Test-first, in `src/test/java/com/brian/onlinegame/core/tictactoe/TicTacToeRulesTest.java`.
+
+**Next up: `apply()`**, at the `TODO(human)` in `TicTacToeRules.java`. The tests for every step below are already written; the unticked ones fail until `apply()` exists.
 
 - [x] Initial state: empty board, seat 0 to move
 - [ ] A legal move places the mark and passes the turn
@@ -144,7 +146,7 @@ Keeps JSON shapes out of the game core.
 ---
 
 ## Part D: Wrap up
-- [ ] Tick the Phase 1 boxes in the README and add the learning note under "Learnings". Prompts: what was awkward about generics in `GameRules`? Why is the stateless endpoint unsafe for real games?
+- [ ] Tick the Phase 1 boxes in the README and add the learning note under "Learning log". Prompts: what was awkward about generics in `GameRules`? Why is the stateless endpoint unsafe for real games?
 - [ ] Commit after each part (A, B, C), not once at the end.
 
 ---

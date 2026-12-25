@@ -333,7 +333,8 @@ spring.datasource.url=jdbc:h2:mem:onlinegame;DB_CLOSE_DELAY=-1
 │   │   ├── OnlineGameApplication.java       Backend entry point
 │   │   ├── core/                              Game core: plain Java, no Spring
 │   │   │   ├── GameRules.java                 The contract each game implements
-│   │   │   └── model/                         Types shared by every game (Seat, GameOutcome, ...)
+│   │   │   ├── model/                         Types shared by every game (Seat, GameOutcome, ...)
+│   │   │   └── tictactoe/                     Tic-tac-toe types and rules (in progress)
 │   │   ├── model/Idea.java                    JPA entity + validation rules
 │   │   ├── repository/IdeaRepository.java     Spring Data repository
 │   │   ├── service/IdeaService.java           Business logic (create, vote)
