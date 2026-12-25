@@ -58,23 +58,21 @@ Scope: `outcome()` reports only endings the board decides. Resignation, timeouts
   - `Cell`: a sealed interface with `Empty` and `Marked(Seat seat)`, so only a marked cell has a seat and every `switch` must handle both. The X/O mapping lives in the frontend.
 - [x] `TicTacToeRules`: `minPlayers()` and `maxPlayers()` both return 2. The rest of the class is A3.
 
-### A3. `TicTacToeRules implements GameRules<TicTacToeState, TicTacToeMove>`
+### A3. `TicTacToeRules implements GameRules<TicTacToeState, TicTacToeMove>` ✅
 Test-first, in `src/test/java/com/brian/onlinegame/core/tictactoe/TicTacToeRulesTest.java`.
 
-**Next up: `apply()`**, at the `TODO(human)` in `TicTacToeRules.java`. The tests for every step below are already written; the unticked ones fail until `apply()` exists.
-
 - [x] Initial state: empty board, seat 0 to move
-- [ ] A legal move places the mark and passes the turn
-- [ ] `apply` does **not** change the input state
-- [ ] Out of bounds: `-1` and `9` are rejected with `OUT_OF_BOUNDS`
-- [ ] An occupied square is rejected with `SQUARE_OCCUPIED`
-- [ ] Out of turn (seat 1 moves first) is rejected with `NOT_YOUR_TURN`
-- [ ] A seat that isn't in the game (seat 2) is rejected with `INVALID_SEAT`
+- [x] A legal move places the mark and passes the turn
+- [x] `apply` does **not** change the input state
+- [x] Out of bounds: `-1` and `9` are rejected with `OUT_OF_BOUNDS`
+- [x] An occupied square is rejected with `SQUARE_OCCUPIED`
+- [x] Out of turn (seat 1 moves first) is rejected with `NOT_YOUR_TURN`
+- [x] A seat that isn't in the game (seat 2) is rejected with `INVALID_SEAT`
 - [x] `minPlayers()` and `maxPlayers()` both return 2
 - [x] All 8 winning lines for both seats return `Win(seat, THREE_IN_A_ROW)` (`@ParameterizedTest` + `@MethodSource`, not 16 tests)
 - [x] Full board with no line returns `Draw(BOARD_FULL)`
-- [ ] **A win on the 9th move is a win, not a draw** (check for a win before checking whether the board is full)
-- [ ] Any move after the game is over is rejected with `GAME_OVER`
+- [x] **A win on the 9th move is a win, not a draw** (check for a win before checking whether the board is full)
+- [x] Any move after the game is over is rejected with `GAME_OVER`
 
 Check order inside `apply`: game over → seat → bounds → turn → occupied.
 
@@ -83,6 +81,8 @@ Check order inside `apply`: game over → seat → bounds → turn → occupied.
 ---
 
 ## Part B: Stateless REST endpoint
+
+**Next up:** B1 and B2.
 
 ### B1. DTOs (in `model/` or `controller/`, not `core/`)
 - [ ] `LocalMoveRequest(List<Cell> cells, Seat toMove, int square)`
