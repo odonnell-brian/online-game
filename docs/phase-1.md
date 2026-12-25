@@ -61,16 +61,16 @@ Scope: `outcome()` reports only endings the board decides. Resignation, timeouts
 ### A3. `TicTacToeRules implements GameRules<TicTacToeState, TicTacToeMove>`
 Test-first, in `src/test/java/com/brian/onlinegame/core/tictactoe/TicTacToeRulesTest.java`, in this order:
 
-- [ ] Initial state: empty board, seat 0 to move
+- [x] Initial state: empty board, seat 0 to move
 - [ ] A legal move places the mark and passes the turn
 - [ ] `apply` does **not** change the input state
 - [ ] Out of bounds: `-1` and `9` are rejected with `OUT_OF_BOUNDS`
 - [ ] An occupied square is rejected with `SQUARE_OCCUPIED`
 - [ ] Out of turn (seat 1 moves first) is rejected with `NOT_YOUR_TURN`
 - [ ] A seat that isn't in the game (seat 2) is rejected with `INVALID_SEAT`
-- [ ] `minPlayers()` and `maxPlayers()` both return 2
-- [ ] All 8 winning lines for both seats return `Win(seat, THREE_IN_A_ROW)` (`@ParameterizedTest` + `@MethodSource`, not 16 tests)
-- [ ] Full board with no line returns `Draw(BOARD_FULL)`
+- [x] `minPlayers()` and `maxPlayers()` both return 2
+- [x] All 8 winning lines for both seats return `Win(seat, THREE_IN_A_ROW)` (`@ParameterizedTest` + `@MethodSource`, not 16 tests)
+- [x] Full board with no line returns `Draw(BOARD_FULL)`
 - [ ] **A win on the 9th move is a win, not a draw** (check for a win before checking whether the board is full)
 - [ ] Any move after the game is over is rejected with `GAME_OVER`
 

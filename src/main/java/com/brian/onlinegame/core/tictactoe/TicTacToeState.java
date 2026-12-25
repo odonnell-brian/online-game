@@ -12,7 +12,8 @@ import java.util.Objects;
  * @param toMove the seat whose turn it is
  */
 public record TicTacToeState(List<Cell> cells, Seat toMove) {
-    private static final int NUM_CELLS = 9;
+    /** The number of squares on the board. */
+    public static final int NUM_CELLS = 9;
 
     public TicTacToeState {
         Objects.requireNonNull(cells, "cells");
