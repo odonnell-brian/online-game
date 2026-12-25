@@ -113,45 +113,45 @@ Seats are plain numbers in the JSON (`"toMove": 0`). Keeps JSON shapes out of th
 
 ## Part C: React hot-seat board
 
-**Next up:** C1, the types and API client.
+**Next up:** remove the `Idea` feature (see Phase 0 in the README), then start Phase 2.
 
 **Who writes what:** Brian writes `LocalGame.tsx` (C3) and the test that the board is disabled while a request is in flight. Claude writes the rest.
 
-### C1. Types and API client
-- [ ] `frontend/src/types/localGameTypes.ts`: `Cell`, `Seat`, `Outcome`, response type
-- [ ] A tic-tac-toe label list, `["X", "O"]`, indexed by seat. This is the only place X and O exist.
-- [ ] `frontend/src/api/localGameApi.ts`: `newGame()` and `move(state, square)`, built on `request()` in `frontend/src/api/http.ts` (which already turns `ProblemDetail` errors into thrown `Error`s)
+### C1. Types and API client ✅
+- [x] `frontend/src/types/localGameTypes.ts`: `Cell`, `Seat`, `Outcome`, and the response type `LocalGameState`. `Outcome` is a union on `status`, so the compiler only allows reading a winner after a win.
+- [x] A tic-tac-toe label list, `["X", "O"]`, indexed by seat (`SEAT_LABELS` in `frontend/src/component/ticTacToeLabels.ts`). This is the only place X and O exist.
+- [x] `frontend/src/api/localGameApi.ts`: `newGame()` and `move(game, square)`, built on `request()` in `frontend/src/api/http.ts` (which already turns `ProblemDetail` errors into thrown `Error`s)
 
-### C2. `Board.tsx`: purely visual
-- [ ] Props: `cells`, `onSquareClick(square)`, `disabled`
-- [ ] No state and no API calls. It renders 9 buttons.
-- [ ] Use `<button>`, not `<div>`, for keyboard support and so tests can query squares by role
+### C2. `Board.tsx`: purely visual ✅
+- [x] Props: `cells`, `onSquareClick(square)`, `disabled`
+- [x] No state and no API calls. It renders 9 buttons. Marked squares stay clickable, because only the server decides whether a move is legal.
+- [x] Use `<button>`, not `<div>`, for keyboard support and so tests can query squares by role
 
-### C3. `LocalGame.tsx`: container
-- [ ] Holds the current game state and an error message
-- [ ] Calls `newGame()` on mount. A click calls `move()` and replaces the state with the server's response.
-- [ ] Shows the status ("X to move", "O wins", "Draw"), mapping seats to labels with the label list, plus any error and a "New game" button
-- [ ] Disables the board while a request is in flight (an early taste of the Phase 5 double-click race)
-- [ ] Check: searching the frontend for "win" or "line" should only find display strings
+### C3. `LocalGame.tsx`: container ✅
+- [x] Holds the current game state and an error message
+- [x] Calls `newGame()` on mount. A click calls `move()` and replaces the state with the server's response.
+- [x] Shows the status ("X to move", "O wins", "Draw"), mapping seats to labels with the label list, plus any error and a "New game" button
+- [x] Disables the board while a request is in flight (an early taste of the Phase 5 double-click race)
+- [x] Check: searching the frontend for "win" or "line" should only find display strings
 
-### C4. Frontend tests (Vitest, mock `localGameApi` like the Idea tests)
-- [ ] `Board`: clicking a square calls `onSquareClick` with the right index
-- [ ] `LocalGame`: renders the board from `newGame()`
-- [ ] `LocalGame`: a click shows the board the server returned
-- [ ] `LocalGame`: an error from the server is displayed
-- [ ] `LocalGame`: the board is disabled while a request is in flight
-- [ ] `LocalGame`: the board is disabled once the game is over
+### C4. Frontend tests (Vitest, mock `localGameApi` like the Idea tests) ✅
+- [x] `Board`: clicking a square calls `onSquareClick` with the right index
+- [x] `LocalGame`: renders the board from `newGame()`
+- [x] `LocalGame`: a click shows the board the server returned
+- [x] `LocalGame`: an error from the server is displayed
+- [x] `LocalGame`: the board is disabled while a request is in flight
+- [x] `LocalGame`: the board is disabled once the game is over
 
-### C5. Wire it in
-- [ ] Render `<LocalGame />` from `App.tsx` (the Idea UI can stay next to it until it is removed at the end of this phase)
+### C5. Wire it in ✅
+- [x] Render `<LocalGame />` from `App.tsx` (the Idea UI can stay next to it until it is removed at the end of this phase)
 
 **Done when:** you can play a full game in the browser, including a win and a draw, and illegal clicks show the server's message.
 
 ---
 
-## Part D: Wrap up
-- [ ] Tick the Phase 1 boxes in the README and add the learning note under "Learning log". Prompts: what was awkward about generics in `GameRules`? Why is the stateless endpoint unsafe for real games?
-- [ ] Commit after each part (A, B, C), not once at the end.
+## Part D: Wrap up ✅
+- [x] Tick the Phase 1 boxes in the README. The learning note was skipped on purpose: little in this phase was conceptually new.
+- [x] Commit after each part (A, B, C), not once at the end.
 
 ---
 

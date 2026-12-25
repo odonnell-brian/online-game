@@ -104,7 +104,7 @@ Detailed steps and progress: [phase-1.md](docs/phase-1.md).
 
 - [x] `GameRules` interface + `TicTacToeRules` with full unit tests (wins, draws, illegal moves, moving out of turn)
 - [x] Thin, stateless REST endpoint (`POST /api/local/move` with `{cells, toMove, square}`) that calls `TicTacToeRules` and returns the new state, or a 422 with the reason the move was rejected. No persistence or auth yet.
-- [ ] React board component that plays a local hot-seat game through that endpoint. The board only renders state and sends move intents; it has no rules logic of its own (no TypeScript copy of the rules).
+- [x] React board component that plays a local hot-seat game through that endpoint. The board only renders state and sends move intents; it has no rules logic of its own (no TypeScript copy of the rules).
 - **Learning goal:** a clean, framework-free game core that the rest of the system calls into. Rules exist only in Java from day one, and the "intent in, new state out" shape carries over to Phase 5, where STOMP replaces REST and the board component stays the same.
 
 #### Phase 2: Users and authentication

@@ -14,15 +14,22 @@ online-game/
     ├── tsconfig.json             TypeScript settings (strict)
     └── src/
         ├── main.tsx              JavaScript entry: mounts React
-        ├── App.tsx               Page shell, renders IdeaView
+        ├── App.tsx               Page shell, renders LocalGame and IdeaView
         ├── api/
         │   ├── http.ts           Generic request<T>() fetch helper
-        │   └── ideaApi.ts        All idea calls to the backend
+        │   ├── ideaApi.ts        All idea calls to the backend
+        │   └── localGameApi.ts   New game and move calls
         ├── component/
         │   ├── IdeaView.tsx      Form, state, and submit/vote handlers
         │   ├── IdeaList.tsx      Renders the list of ideas
-        │   └── IdeaCard.tsx      Renders one idea with its vote button
-        ├── types/ideaTypes.ts    TypeScript types mirroring the backend entity
+        │   ├── IdeaCard.tsx      Renders one idea with its vote button
+        │   ├── LocalGame.tsx     Local game: state, requests and errors
+        │   ├── GameStatus.tsx    Whose turn it is, or how the game ended
+        │   ├── Board.tsx         Draws the tic-tac-toe board
+        │   └── ticTacToeLabels.ts  X and O, indexed by seat
+        ├── types/
+        │   ├── ideaTypes.ts      Types mirroring the backend entity
+        │   └── localGameTypes.ts Types mirroring the local game DTOs
         └── styles.css            Global styles
 ```
 
@@ -40,7 +47,7 @@ Imports `App` and the stylesheet, then calls React's `createRoot(document.getEle
 
 ### Application entry: `src/App.tsx`
 
-The root component. It renders the page heading and `IdeaView`, which fetches ideas on mount, holds form state, handles submit and voting, and renders the list.
+The root component. It renders the page heading, `LocalGame`, which plays a hot-seat game through `/api/local`, and `IdeaView`, which fetches ideas on mount, holds form state, handles submit and voting, and renders the list.
 
 ### Developer entry: npm scripts
 
@@ -54,7 +61,7 @@ The root component. It renders the page heading and `IdeaView`, which fetches id
 
 ### Tests
 
-Tests use **Vitest** (configured in the `test` block of `vite.config.ts`) with **React Testing Library** in a jsdom environment. Test files sit next to the code they cover as `*.test.ts(x)`. `src/test/setup.ts` adds the jest-dom matchers and cleans up after each test, and `src/test/fixtures.ts` has `makeIdea()` and `jsonResponse()` helpers. API tests stub the global `fetch`. `IdeaView` tests mock the `ideaApi` module with `vi.mock`.
+Tests use **Vitest** (configured in the `test` block of `vite.config.ts`) with **React Testing Library** in a jsdom environment. Test files sit next to the code they cover as `*.test.ts(x)`. `src/test/setup.ts` adds the jest-dom matchers and cleans up after each test, and `src/test/fixtures.ts` has `makeIdea()`, `makeLocalGame()` and `jsonResponse()` helpers. API tests stub the global `fetch`. `IdeaView` tests mock the `ideaApi` module with `vi.mock`.
 
 ## 3. How the pieces connect to the frameworks
 

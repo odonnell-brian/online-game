@@ -109,6 +109,35 @@ button:hover {
   justify-self: start;
 }
 
+.board {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+  max-width: 18rem;
+  margin-bottom: 1rem;
+}
+
+.square {
+  aspect-ratio: 1;
+  padding: 0;
+  background: #fff;
+  color: #1d1d1f;
+  border: 1px solid #c8c8d0;
+  font-size: 2.5rem;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.square:hover {
+  background: #e8eefc;
+}
+
+/* Marks stay easy to read, because the board is also disabled once the game is over. */
+.square:disabled {
+  background: #f0f0f3;
+  cursor: default;
+}
+
 .error {
   color: #c62828;
   font-size: 0.85rem;
