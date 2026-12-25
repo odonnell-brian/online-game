@@ -1,6 +1,7 @@
 target/
 data/
-.idea/
+.idea/*
+!.idea/google-java-format.xml
 *.iml
 node_modules/
 dist/
