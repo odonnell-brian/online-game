@@ -103,7 +103,7 @@ Spring Security, Spring's WebSocket support, React, and Hibernate handle much of
 Detailed steps and progress: [phase-1.md](docs/phase-1.md).
 
 - [x] `GameRules` interface + `TicTacToeRules` with full unit tests (wins, draws, illegal moves, moving out of turn)
-- [ ] Thin, stateless REST endpoint (e.g. `POST /api/local/move` with `{state, move, side}`) that calls `TicTacToeRules` and returns the `MoveResult`. No persistence or auth yet.
+- [x] Thin, stateless REST endpoint (`POST /api/local/move` with `{cells, toMove, square}`) that calls `TicTacToeRules` and returns the new state, or a 422 with the reason the move was rejected. No persistence or auth yet.
 - [ ] React board component that plays a local hot-seat game through that endpoint. The board only renders state and sends move intents; it has no rules logic of its own (no TypeScript copy of the rules).
 - **Learning goal:** a clean, framework-free game core that the rest of the system calls into. Rules exist only in Java from day one, and the "intent in, new state out" shape carries over to Phase 5, where STOMP replaces REST and the board component stays the same.
 
@@ -335,10 +335,12 @@ spring.datasource.url=jdbc:h2:mem:onlinegame;DB_CLOSE_DELAY=-1
 │   │   │   ├── GameRules.java                 The contract each game implements
 │   │   │   ├── model/                         Types shared by every game (Seat, GameOutcome, ...)
 │   │   │   └── tictactoe/                     Tic-tac-toe types and rules
+│   │   ├── config/GameConfig.java             Registers the game rules as Spring beans
 │   │   ├── model/Idea.java                    JPA entity + validation rules
 │   │   ├── repository/IdeaRepository.java     Spring Data repository
 │   │   ├── service/IdeaService.java           Business logic (create, vote)
-│   │   └── controller/IdeaApiController.java  REST endpoints (/api/ideas)
+│   │   ├── controller/IdeaApiController.java  REST endpoints (/api/ideas)
+│   │   └── controller/LocalGameController.java  Local game endpoints (/api/local)
 │   └── resources/application.properties
 └── frontend/
     ├── index.html               Browser entry

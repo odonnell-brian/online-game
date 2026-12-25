@@ -82,37 +82,38 @@ Check order inside `apply`: game over → seat → bounds → turn → occupied.
 
 ## Part B: Stateless REST endpoint
 
-**Next up:** B1 and B2.
+### B1. DTOs in `model/` ✅
+- [x] `LocalMoveRequest(List<CellDto> cells, Integer toMove, Integer square)`
+- [x] `LocalGameResponse(List<CellDto> cells, int toMove, OutcomeDto outcome)`
+- [x] `CellDto(Integer seat)`: the seat's index, or null for an empty square. `Cell` can't be used directly: it is sealed, so Jackson would need type annotations on it, and those don't belong in `core/`.
+- [x] `OutcomeDto(Status status, Integer winner, String reason)`, where `status` is `IN_PROGRESS`, `WIN` or `DRAW`, `winner` is null unless it's a win, and `reason` is `reason.code()` (null while in progress). A flat DTO is simpler for the frontend than serializing the sealed type with Jackson type info.
 
-### B1. DTOs (in `model/` or `controller/`, not `core/`)
-- [ ] `LocalMoveRequest(List<Cell> cells, Seat toMove, int square)`
-- [ ] `LocalGameResponse(List<Cell> cells, Seat toMove, OutcomeDto outcome)`
-- [ ] `OutcomeDto(String status, Seat winner, String reason)`, where `status` is `IN_PROGRESS`, `WIN` or `DRAW`, `winner` is null unless it's a win, and `reason` is `reason.code()` (null while in progress). A flat DTO is simpler for the frontend than serializing the sealed type with Jackson type info.
+Seats are plain numbers in the JSON (`"toMove": 0`). Keeps JSON shapes out of the game core.
 
-Keeps JSON shapes out of the game core.
-
-### B2. `LocalGameController` at `/api/local`
-- [ ] `GET /api/local/new` returns the initial state (the frontend never knows what an empty board looks like)
-- [ ] `POST /api/local/move` builds the state, calls `apply`, and maps the result:
+### B2. `LocalGameController` at `/api/local` ✅
+- [x] `GET /api/local/new` returns the initial state (the frontend never knows what an empty board looks like)
+- [x] `POST /api/local/move` builds the state, calls `apply`, and maps the result:
   - `Ok` → 200 with the new state and outcome
-  - `Rejected` → **422** `ProblemDetail` with `reason.code()` as a property (handler in `GlobalExceptionHandler`, or build it in the controller). The controller doesn't care whether the reason is common or tic-tac-toe-specific.
-- [ ] Register `TicTacToeRules` as a bean with `@Bean` in a small `GameConfig`, which keeps `@Component` out of `core/`
+  - `Rejected` → **422** `ProblemDetail` with `reason.code()` as the `reason` property. `GlobalExceptionHandler` builds it from a `MoveRejectedException`. The controller doesn't care whether the reason is common or tic-tac-toe-specific.
+- [x] Register `TicTacToeRules` as a bean with `@Bean` in a small `GameConfig`, which keeps `@Component` out of `core/`
 
-### B3. Validate untrusted input
-- [ ] `cells` not exactly 9 entries, or containing null → 400 (not 500)
-- [ ] Impossible boards (5 X's, 0 O's) are accepted in this phase on purpose. For the learning note: a stateless endpoint has to trust the state the client sends, which is why Phase 4 moves game state to the server.
+### B3. Validate untrusted input ✅
+- [x] `cells` not exactly 9 entries, or containing null → 400 (not 500). The same goes for missing fields and negative seats.
+- [x] Impossible boards (5 X's, 0 O's) are accepted in this phase on purpose. For the learning note: a stateless endpoint has to trust the state the client sends, which is why Phase 4 moves game state to the server.
 
-### B4. Controller tests (`LocalGameControllerTest`, `MockMvc` like `IdeaApiControllerTest`)
-- [ ] `new` returns an empty board
-- [ ] A legal move returns 200 with the updated board
-- [ ] An occupied square returns 422 with the reason
-- [ ] A malformed board returns 400
+### B4. Controller tests (`LocalGameControllerTest`, `MockMvc` like `IdeaApiControllerTest`) ✅
+- [x] `new` returns an empty board
+- [x] A legal move returns 200 with the updated board
+- [x] An occupied square returns 422 with the reason
+- [x] A malformed board returns 400
 
 **Done when:** you can play a game by hand with `curl` or the VS Code REST client.
 
 ---
 
 ## Part C: React hot-seat board
+
+**Next up:** C1, the types and API client.
 
 ### C1. Types and API client
 - [ ] `frontend/src/types/localGameTypes.ts`: `Cell`, `Seat`, `Outcome`, response type

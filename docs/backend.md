@@ -39,6 +39,17 @@ The layering is **Controller → Service → Repository → Database**. Controll
 | POST | `/api/ideas` | Validates the body, saves, returns the saved idea with status 201 |
 | POST | `/api/ideas/{id}/vote` | Adds one vote and returns the updated idea |
 
+### HTTP entry: `LocalGameController`
+
+A two-player game on one screen. Nothing is stored, so the client sends the whole state with each move.
+
+| Method | Path | Behavior |
+| --- | --- | --- |
+| GET | `/api/local/new` | Returns an empty board |
+| POST | `/api/local/move` | Applies a move and returns the new state and outcome. An illegal move returns 422 with a `reason` code. |
+
+The rules come from `GameConfig`, which registers `TicTacToeRules` as a bean so `core/` needs no Spring annotations.
+
 ### Operational entry: H2 console
 
 `http://localhost:8080/h2-console` with JDBC URL `jdbc:h2:file:./data/onlinegame`, user `sa`, blank password. Useful for checking what is stored.
@@ -80,6 +91,7 @@ HTTP request
 | Cause | Status |
 | --- | --- |
 | `IdeaNotFoundException` (for example, voting on an unknown id) | 404 |
+| `MoveRejectedException` (the rules do not allow the move; adds a `reason` code) | 422 |
 | Validation failure (adds an `errors` array) | 400 |
 | Malformed JSON, non-numeric id, wrong HTTP method, unknown route | 400 / 405 / 404 (handled by the `ResponseEntityExceptionHandler` base class) |
 | Anything else | 500 with a generic message. The real exception is logged, never sent to the client. |

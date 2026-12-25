@@ -37,6 +37,15 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return problem;
     }
 
+    /** The request was well formed, but the rules do not allow the move. Clients match on {@code reason}. */
+    @ExceptionHandler(MoveRejectedException.class)
+    public ProblemDetail handleMoveRejected(MoveRejectedException ex) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.UNPROCESSABLE_CONTENT, ex.getMessage());
+        problem.setTitle("Move rejected");
+        problem.setProperty("reason", ex.getReason().code());
+        return problem;
+    }
+
     @Override
     protected ResponseEntity<Object> handleMethodArgumentNotValid(
             MethodArgumentNotValidException ex, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
