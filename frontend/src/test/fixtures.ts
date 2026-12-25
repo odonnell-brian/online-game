@@ -1,16 +1,4 @@
-import { Idea } from "../types/ideaTypes";
 import { LocalGameState } from "../types/localGameTypes";
-
-export function makeIdea(overrides: Partial<Idea> = {}): Idea {
-  return {
-    id: 1,
-    title: "Test idea",
-    description: "A description",
-    createdAt: "2026-01-01T12:00:00Z",
-    votes: 0,
-    ...overrides,
-  };
-}
 
 /** An empty board with seat 0 to move, like the one the server returns. */
 export function makeLocalGame(overrides: Partial<LocalGameState> = {}): LocalGameState {

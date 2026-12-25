@@ -47,11 +47,11 @@ describe("request", () => {
     vi.stubGlobal(
       "fetch",
       vi.fn().mockResolvedValue(
-        jsonResponse({ status: 404, detail: "Idea 9 not found." }, 404),
+        jsonResponse({ status: 404, detail: "Game 9 not found." }, 404),
       ),
     );
 
-    await expect(request("/api/x")).rejects.toThrow("Idea 9 not found.");
+    await expect(request("/api/x")).rejects.toThrow("Game 9 not found.");
   });
 
   it("falls back to the status code when the body is not JSON", async () => {

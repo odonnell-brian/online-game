@@ -93,7 +93,7 @@ Spring Security, Spring's WebSocket support, React, and Hibernate handle much of
 
 #### Phase 0: Clean up the template
 - [x] Upgrade to current releases: Java 25 (LTS), Spring Boot 4.2 (Spring Framework 7, Spring Security 7, Hibernate 7, Jackson 3), Node 26 (LTS), React 19, Vite 8, Vitest 5, TypeScript 7
-- [ ] Remove the `Idea` template feature completely (entity, repository, service, controller, frontend components, tests, and its sections in the docs). It stays as a reference until the Phase 1 board works, and goes before Phase 2 starts.
+- [x] Remove the `Idea` template feature completely (entity, repository, service, controller, frontend components, tests, and its sections in the docs). It stays as a reference until the Phase 1 board works, and goes before Phase 2 starts.
 - [x] Rename the project from its template name: package `com.brian.onlinegame`, main class `OnlineGameApplication`, Maven artifact and npm packages `online-game`
 - [ ] Turn off verbose error output that leaks internals: `server.error.include-message` and `include-binding-errors` (keep the custom `GlobalExceptionHandler` controlling responses)
 - [ ] Plan to disable or lock down the H2 console once Spring Security is added (it is an unauthenticated SQL shell)
@@ -226,8 +226,6 @@ Add a short entry here as each phase is completed: what was built, what surprise
 
 ## Development setup
 
-The sections below describe the stack inherited from the original template. They still apply, and will be updated as the `Idea` feature is replaced by the game.
-
 - Backend: Java 25, Spring Boot 4.2, Spring Web MVC, Spring Data JPA (Hibernate 7), Bean Validation
 - Frontend: React 19, TypeScript 7 (strict), Vite 8, Vitest 5
 - Database: H2, stored in a local file (no database install needed)
@@ -285,24 +283,22 @@ npm install
 npm run dev
 ```
 
-Vite proxies any request starting with `/api` to the backend at `http://127.0.0.1:8080`, so no CORS setup is needed. Always call the API with relative URLs (for example `/api/ideas`).
+Vite proxies any request starting with `/api` to the backend at `http://127.0.0.1:8080`, so no CORS setup is needed. Always call the API with relative URLs (for example `/api/local/new`).
 
 ## Verify it works
 
 1. Open http://localhost:5173.
-2. Add an idea with a title. It should appear in the list.
-3. Vote on an idea. Its vote count should go up.
-4. Refresh the page. Your ideas should still be there, which confirms they are stored in the database.
+2. Play a move. X should appear, and the status should change to "O to move".
+3. Click the same square again. "Move rejected: SQUARE_OCCUPIED" should appear.
 
 You can also hit the API directly:
 
-- `GET http://localhost:8080/api/ideas` returns all ideas as JSON
-- `POST http://localhost:8080/api/ideas` creates an idea (`Content-Type: application/json`, body `{"title":"x","description":""}`)
-- `POST http://localhost:8080/api/ideas/{id}/vote` adds a vote to an idea
+- `GET http://localhost:8080/api/local/new` returns an empty board as JSON
+- `POST http://localhost:8080/api/local/move` applies a move (`Content-Type: application/json`, body `{"cells":[...],"toMove":0,"square":4}`, with the `cells` from the previous response)
 
 ## Database
 
-H2 runs inside the backend process and stores data in `./data/onlinegame` (created on first run, ignored by git).
+H2 runs inside the backend process and stores data in `./data/onlinegame` (created on first run, ignored by git). There are no tables yet: they arrive with Flyway in Phase 2. A database from before the `Idea` template feature was removed still has its unused table.
 
 - Console: http://localhost:8080/h2-console
 - JDBC URL: `jdbc:h2:file:./data/onlinegame`
@@ -336,11 +332,9 @@ spring.datasource.url=jdbc:h2:mem:onlinegame;DB_CLOSE_DELAY=-1
 │   │   │   ├── model/                         Types shared by every game (Seat, GameOutcome, ...)
 │   │   │   └── tictactoe/                     Tic-tac-toe types and rules
 │   │   ├── config/GameConfig.java             Registers the game rules as Spring beans
-│   │   ├── model/Idea.java                    JPA entity + validation rules
-│   │   ├── repository/IdeaRepository.java     Spring Data repository
-│   │   ├── service/IdeaService.java           Business logic (create, vote)
-│   │   ├── controller/IdeaApiController.java  REST endpoints (/api/ideas)
-│   │   └── controller/LocalGameController.java  Local game endpoints (/api/local)
+│   │   ├── controller/LocalGameController.java  Local game endpoints (/api/local)
+│   │   ├── model/                             Request and response DTOs
+│   │   └── exception/                         Maps exceptions to error responses
 │   └── resources/application.properties
 └── frontend/
     ├── index.html               Browser entry
@@ -349,13 +343,13 @@ spring.datasource.url=jdbc:h2:mem:onlinegame;DB_CLOSE_DELAY=-1
     └── src/
         ├── main.tsx             Mounts React
         ├── App.tsx              Page shell
-        ├── api/                 http.ts (fetch helper), ideaApi.ts (backend calls)
-        ├── component/           IdeaView (form + state), IdeaList, IdeaCard
-        ├── types/ideaTypes.ts   Types mirroring the backend entity
+        ├── api/                 http.ts (fetch helper), localGameApi.ts (backend calls)
+        ├── component/           LocalGame (state + requests), GameStatus, Board
+        ├── types/localGameTypes.ts  Types mirroring the backend DTOs
         └── styles.css
 ```
 
-When you change the `Idea` entity, update `frontend/src/types/ideaTypes.ts` to match.
+When you change a DTO in `model/`, update `frontend/src/types/localGameTypes.ts` to match.
 
 ## Useful commands
 
@@ -379,7 +373,7 @@ When you change the `Idea` entity, update `frontend/src/types/ideaTypes.ts` to m
 
 **Port 8080 or 5173 is already in use.** Stop the other process using that port. To change the backend port, set `server.port` in `application.properties` and update the proxy target in `frontend/vite.config.ts`.
 
-**Frontend loads but the list is empty and requests fail.** The backend is not running. Start it and refresh.
+**The page shows "Request failed (502)" and no board.** The backend is not running or is still starting. Wait until it is up, then click "New game".
 
 **Occasional 2 second delay on the first request after a pause.** This is a local connection-setup delay between the browser and the dev server. Keeping the proxy target as `127.0.0.1` (not `localhost`) in `frontend/vite.config.ts` avoids IPv6 lookup delays on some machines.
 

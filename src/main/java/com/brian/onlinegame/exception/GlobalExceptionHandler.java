@@ -30,13 +30,6 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     /** One entry in the {@code errors} array of a validation failure. */
     public record FieldViolation(String field, String message) {}
 
-    @ExceptionHandler(IdeaNotFoundException.class)
-    public ProblemDetail handleIdeaNotFound(IdeaNotFoundException ex) {
-        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, ex.getMessage());
-        problem.setTitle("Idea not found");
-        return problem;
-    }
-
     /** The request was well formed, but the rules do not allow the move. Clients match on {@code reason}. */
     @ExceptionHandler(MoveRejectedException.class)
     public ProblemDetail handleMoveRejected(MoveRejectedException ex) {

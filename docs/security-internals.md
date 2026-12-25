@@ -157,7 +157,7 @@ Run the evil-page attack from README Phase 3 against it. Then delete it, enable 
 
 It does **not** add a `Content-Security-Policy`; you have to write that one.
 
-**Make it visible.** Run `curl -i http://localhost:8080/api/ideas` before adding Spring Security, then again after, and compare the headers.
+**Make it visible.** Run `curl -i http://localhost:8080/api/local/new` before adding Spring Security, then again after, and compare the headers.
 
 **Exercise.** For each header, write one sentence on the attack it prevents. Then turn each one off in turn and try to show the attack:
 - Without `X-Frame-Options`, load the app in an `<iframe>` from the evil page (clickjacking).

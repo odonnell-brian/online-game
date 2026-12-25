@@ -26,7 +26,6 @@ The goal is for me to understand what is going on while Claude speeds up the res
 ## Rules
 - No Spring, database or HTTP code under `com.brian.onlinegame.core`.
 - Game rules exist only in Java. The frontend shows state and sends moves; it never decides whether a move is legal or who won.
-- `Idea` is leftover template code that will be removed once the Phase 1 board works. Use it as a reference for patterns, but don't extend it or fix it.
 - The "See it break" steps add vulnerabilities on purpose. Do them on a throwaway branch and never merge that code into `main`.
 
 ## Checks

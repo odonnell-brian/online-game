@@ -101,7 +101,7 @@ Seats are plain numbers in the JSON (`"toMove": 0`). Keeps JSON shapes out of th
 - [x] `cells` not exactly 9 entries, or containing null → 400 (not 500). The same goes for missing fields and negative seats.
 - [x] Impossible boards (5 X's, 0 O's) are accepted in this phase on purpose. For the learning note: a stateless endpoint has to trust the state the client sends, which is why Phase 4 moves game state to the server.
 
-### B4. Controller tests (`LocalGameControllerTest`, `MockMvc` like `IdeaApiControllerTest`) ✅
+### B4. Controller tests (`LocalGameControllerTest`, with `MockMvc`) ✅
 - [x] `new` returns an empty board
 - [x] A legal move returns 200 with the updated board
 - [x] An occupied square returns 422 with the reason
@@ -113,7 +113,7 @@ Seats are plain numbers in the JSON (`"toMove": 0`). Keeps JSON shapes out of th
 
 ## Part C: React hot-seat board
 
-**Next up:** remove the `Idea` feature (see Phase 0 in the README), then start Phase 2.
+**Next up:** Phase 1 is finished. Start Phase 2 in the README, beginning with Flyway.
 
 **Who writes what:** Brian writes `LocalGame.tsx` (C3) and the test that the board is disabled while a request is in flight. Claude writes the rest.
 
@@ -134,7 +134,7 @@ Seats are plain numbers in the JSON (`"toMove": 0`). Keeps JSON shapes out of th
 - [x] Disables the board while a request is in flight (an early taste of the Phase 5 double-click race)
 - [x] Check: searching the frontend for "win" or "line" should only find display strings
 
-### C4. Frontend tests (Vitest, mock `localGameApi` like the Idea tests) ✅
+### C4. Frontend tests (Vitest, mock `localGameApi`) ✅
 - [x] `Board`: clicking a square calls `onSquareClick` with the right index
 - [x] `LocalGame`: renders the board from `newGame()`
 - [x] `LocalGame`: a click shows the board the server returned
@@ -143,7 +143,7 @@ Seats are plain numbers in the JSON (`"toMove": 0`). Keeps JSON shapes out of th
 - [x] `LocalGame`: the board is disabled once the game is over
 
 ### C5. Wire it in ✅
-- [x] Render `<LocalGame />` from `App.tsx` (the Idea UI can stay next to it until it is removed at the end of this phase)
+- [x] Render `<LocalGame />` from `App.tsx`
 
 **Done when:** you can play a full game in the browser, including a win and a draw, and illegal clicks show the server's message.
 
@@ -156,6 +156,5 @@ Seats are plain numbers in the JSON (`"toMove": 0`). Keeps JSON shapes out of th
 ---
 
 ## Later (not Phase 1)
-- The top-level `com.brian.onlinegame.model` package (Idea entities and DTOs) shares a name with `core.model`. When it fills up with JPA entities in Phase 2 and 4, consider renaming it (`entity` or `persistence`).
+- The top-level `com.brian.onlinegame.model` package (DTOs) shares a name with `core.model`. When it fills up with JPA entities in Phase 2 and 4, consider renaming it (`entity` or `persistence`).
 - Package-private visibility doesn't cross subpackages, so anything shared between `core`, `core.model` and `core.tictactoe` must be `public`.
-- Remove the `Idea` template feature once the board works, before Phase 2 starts (see Phase 0 in the README).

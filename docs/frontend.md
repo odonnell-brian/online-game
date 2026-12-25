@@ -14,22 +14,16 @@ online-game/
     ├── tsconfig.json             TypeScript settings (strict)
     └── src/
         ├── main.tsx              JavaScript entry: mounts React
-        ├── App.tsx               Page shell, renders LocalGame and IdeaView
+        ├── App.tsx               Page shell, renders LocalGame
         ├── api/
         │   ├── http.ts           Generic request<T>() fetch helper
-        │   ├── ideaApi.ts        All idea calls to the backend
         │   └── localGameApi.ts   New game and move calls
         ├── component/
-        │   ├── IdeaView.tsx      Form, state, and submit/vote handlers
-        │   ├── IdeaList.tsx      Renders the list of ideas
-        │   ├── IdeaCard.tsx      Renders one idea with its vote button
         │   ├── LocalGame.tsx     Local game: state, requests and errors
         │   ├── GameStatus.tsx    Whose turn it is, or how the game ended
         │   ├── Board.tsx         Draws the tic-tac-toe board
         │   └── ticTacToeLabels.ts  X and O, indexed by seat
-        ├── types/
-        │   ├── ideaTypes.ts      Types mirroring the backend entity
-        │   └── localGameTypes.ts Types mirroring the local game DTOs
+        ├── types/localGameTypes.ts  Types mirroring the local game DTOs
         └── styles.css            Global styles
 ```
 
@@ -47,7 +41,7 @@ Imports `App` and the stylesheet, then calls React's `createRoot(document.getEle
 
 ### Application entry: `src/App.tsx`
 
-The root component. It renders the page heading, `LocalGame`, which plays a hot-seat game through `/api/local`, and `IdeaView`, which fetches ideas on mount, holds form state, handles submit and voting, and renders the list.
+The root component. It renders the page heading and `LocalGame`, which plays a hot-seat game through `/api/local`.
 
 ### Developer entry: npm scripts
 
@@ -61,23 +55,23 @@ The root component. It renders the page heading, `LocalGame`, which plays a hot-
 
 ### Tests
 
-Tests use **Vitest** (configured in the `test` block of `vite.config.ts`) with **React Testing Library** in a jsdom environment. Test files sit next to the code they cover as `*.test.ts(x)`. `src/test/setup.ts` adds the jest-dom matchers and cleans up after each test, and `src/test/fixtures.ts` has `makeIdea()`, `makeLocalGame()` and `jsonResponse()` helpers. API tests stub the global `fetch`. `IdeaView` tests mock the `ideaApi` module with `vi.mock`.
+Tests use **Vitest** (configured in the `test` block of `vite.config.ts`) with **React Testing Library** in a jsdom environment. Test files sit next to the code they cover as `*.test.ts(x)`. `src/test/setup.ts` adds the jest-dom matchers and cleans up after each test, and `src/test/fixtures.ts` has `makeLocalGame()` and `jsonResponse()` helpers. API tests stub the global `fetch`. `LocalGame` tests mock the `localGameApi` module with `vi.mock`.
 
 ## 3. How the pieces connect to the frameworks
 
 ### React
 
-- **State.** `IdeaView` uses `useState` for `ideas`, `title`, `description`, and `error`. Form inputs are controlled: each one's `value` comes from state and `onChange` updates it.
-- **Loading data.** `useEffect(..., [])` runs once after the first render and calls `ideaApi.listIdeas()`.
-- **Submitting.** `handleSubmit` calls `preventDefault()`, clears any old error, awaits `ideaApi.createIdea(...)`, then reloads the list and resets the form. The list comes from the server's response, so the UI shows what was actually stored.
-- **Voting.** `handleVote` calls `ideaApi.upvote(id)` and reloads the list.
-- **Rendering.** `IdeaList` maps over `ideas` and renders an `IdeaCard` for each, using `id` as the `key`.
+- **State.** `LocalGame` uses `useState` for `game`, `error` and `loading`. Whether the board is disabled is worked out from them, not stored.
+- **Loading data.** `useEffect(..., [])` runs once after the first render and starts a new game.
+- **Moves.** A click calls `localGameApi.move(game, square)`, and the server's response replaces `game`. The frontend never decides whether a move is legal or who won.
+- **Requests in flight.** The board and the "New game" button are disabled until the request finishes, whether it succeeds or fails.
+- **Rendering.** `Board` and `GameStatus` hold no state. They draw what `LocalGame` passes them.
 
 ### TypeScript
 
 - `tsconfig.json` has `strict: true`, `jsx: react-jsx` (no need to import React in each file), and `noEmit` because Vite does the compiling and `tsc` is only used for checking.
-- `types/ideaTypes.ts` defines `Idea` and `NewIdea`. These must be kept in sync by hand with `Idea.java`. If the backend adds a field, add it here first and the compiler will point to every place that needs to change.
-- `api/http.ts` provides a generic helper, `request<T>()`, so each function in `ideaApi.ts` states its return type, for example `listIdeas = () => request<Idea[]>('/api/ideas')`.
+- `types/localGameTypes.ts` mirrors the backend DTOs in `model/`, and must be kept in sync with them by hand. If the backend changes a field, change it here and the compiler will point to the places that need to change.
+- `api/http.ts` provides a generic helper, `request<T>()`, so each function in `localGameApi.ts` states its return type. It casts the JSON to that type and does not check it at runtime.
 
 ### Vite
 
@@ -89,17 +83,17 @@ Tests use **Vitest** (configured in the `test` block of `vite.config.ts`) with *
 The browser only ever talks to Vite on port 5173. Vite's `server.proxy` forwards anything starting with `/api` to `http://localhost:8080`:
 
 ```
-Browser  →  http://localhost:5173/api/ideas
-  Vite proxy  →  http://localhost:8080/api/ideas
+Browser  →  http://localhost:5173/api/local/new
+  Vite proxy  →  http://localhost:8080/api/local/new
   Spring Boot  →  JSON response  →  back to the browser
 ```
 
-Because the browser sees one origin, **no CORS configuration is needed** on the backend. Code calls relative URLs such as `/api/ideas`, never a hard-coded host.
+Because the browser sees one origin, **no CORS configuration is needed** on the backend. Code calls relative URLs such as `/api/local/new`, never a hard-coded host.
 
 ### Error handling path
 
-- `request()` in `api/http.ts` checks `res.ok`. On failure it parses the backend's problem response and throws an `Error` using the first field error (`"title must not be blank"`), then `detail`, then a generic status string.
-- `IdeaView` catches failures from loading, submitting and voting, and stores the message in `error`, which renders in a red block (`role="alert"`) above the button. A blank title is rejected before any request is sent. If create fails, the form keeps its values so the user can retry. Each new action clears the previous error.
+- `request()` in `api/http.ts` checks `res.ok`. On failure it parses the backend's problem response and throws an `Error` using the first field error (such as `"cells must contain exactly 9 squares"`), then `detail`, then a generic status string.
+- `LocalGame` catches failures from loading and moving, and stores the message in `error`, which renders in red (`role="alert"`) below the board. The board keeps its last state, so the players can carry on. Each new request clears the previous error.
 
 ### Root runner
 
@@ -109,18 +103,16 @@ The root `package.json` depends on `concurrently` and defines `dev` as two proce
 
 | Task | Where to change |
 | --- | --- |
-| New field in the form | `types/ideaTypes.ts`, `IdeaView.tsx` state and inputs, and the Java entity |
-| New API call | Add a typed function in `api/ideaApi.ts`, call it from a component |
-| Split the UI further | Extract an `IdeaForm.tsx` from `IdeaView.tsx`, passing props and callbacks |
-| Client-side validation | Check values in `handleSubmit` before calling the API, and set `error` |
+| New field in a response | The Java DTO, then `types/localGameTypes.ts` |
+| New API call | Add a typed function in `api/localGameApi.ts`, or a new file for a new feature, call it from a component |
 | Multiple pages | Add `react-router-dom` and move `App` content into route components |
 | Different styling | Edit `styles.css`, or add a CSS library through npm |
 
 ## 5. Talking points and tradeoffs
 
-- **State in one view.** All idea state lives in `IdeaView`. It can move into a custom hook such as `useIdeas()` once there is more than one screen.
+- **State in one component.** All game state lives in `LocalGame`. It can move into a custom hook if another screen needs it.
 - **Local state only.** `useState` is enough here. A library like React Query would add caching, retries, and refetching if the app grew.
-- **Optimistic vs confirmed updates.** The list updates after the server responds. That is simple and always correct, at the cost of a short delay.
+- **Optimistic vs confirmed updates.** The board updates after the server responds. That is simple and always correct, at the cost of a short delay.
 - **Hand-written types.** They can drift from the backend. Generating types from an OpenAPI spec solves this and is a good answer if asked about scaling.
 - **Production serving.** Run `npm run build` in `frontend/` and copy `dist/` into the backend's `src/main/resources/static/` so Spring serves the app itself. Alternatively, deploy the frontend separately and add CORS to the backend.
-- **Accessibility and UX gaps to mention.** There is no disabled state while submitting, no empty-list message, and no inline field-level errors. All are quick wins.
+- **UX gap.** Rejected moves show the raw code, such as `SQUARE_OCCUPIED`, because `request()` keeps only the message and drops the `reason` property.

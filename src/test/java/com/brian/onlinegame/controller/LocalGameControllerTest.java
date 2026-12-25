@@ -132,6 +132,19 @@ class LocalGameControllerTest {
         moveJson("{}").andExpect(status().isBadRequest()).andExpect(jsonPath("$.errors.length()").value(3));
     }
 
+    @Test
+    void move_malformedJsonReturns400Problem() throws Exception {
+        moveJson("{oops").andExpect(status().isBadRequest()).andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON));
+    }
+
+    @Test
+    void move_validationFailureReturnsAProblem() throws Exception {
+        moveJson("{}")
+                .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.title").value("Validation failed"))
+                .andExpect(jsonPath("$.detail").value("One or more fields are invalid."));
+    }
+
     // Helpers
 
     private ResultActions move(String board, int toMove, int square) throws Exception {
