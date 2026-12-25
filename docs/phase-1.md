@@ -47,16 +47,16 @@ Decision: sealed `MoveResult` vs. throwing exceptions for illegal moves. Leaning
 
 Scope: `outcome()` reports only endings the board decides. Resignation, timeouts, and forfeits are platform events for `GameService` in later phases, not rules.
 
-### A2. Tic-tac-toe types in `core.tictactoe`
-- [ ] `TicTacToeMove(int square)`, squares numbered 0 to 8, row by row
-- [ ] `TicTacToeRejection` enum implements `RejectionReason`: `SQUARE_OCCUPIED`, `OUT_OF_BOUNDS`
-- [ ] `TicTacToeOutcome` enum implements `OutcomeReason`: `THREE_IN_A_ROW`, `BOARD_FULL`
+### A2. Tic-tac-toe types in `core.tictactoe` ✅
+- [x] `TicTacToeMove(int square)`, squares numbered 0 to 8, row by row
+- [x] `TicTacToeRejection` enum implements `RejectionReason`: `SQUARE_OCCUPIED`, `OUT_OF_BOUNDS`
+- [x] `TicTacToeOutcome` enum implements `OutcomeReason`: `THREE_IN_A_ROW`, `BOARD_FULL`
   - For both enums, `code()` is one line: `return name();` (same as `CommonRejection`)
-- [ ] `TicTacToeState(List<Cell> cells, Seat toMove)`
+- [x] `TicTacToeState(List<Cell> cells, Seat toMove)`
   - Whose turn it is belongs in the state, or "moving out of turn" can't be detected
   - Immutable: `List.copyOf` in the compact constructor, and check for exactly 9 cells
-  - `Cell`: empty or occupied by a `Seat`. For example a sealed `Cell` with `Empty` and `Occupied(Seat seat)`, or `Optional<Seat>`. The X/O mapping lives in the frontend.
-- [ ] `TicTacToeRules`: `minPlayers()` and `maxPlayers()` both return 2. `apply` rejects any seat other than 0 or 1.
+  - `Cell`: a sealed interface with `Empty` and `Marked(Seat seat)`, so only a marked cell has a seat and every `switch` must handle both. The X/O mapping lives in the frontend.
+- [x] `TicTacToeRules`: `minPlayers()` and `maxPlayers()` both return 2. The rest of the class is A3.
 
 ### A3. `TicTacToeRules implements GameRules<TicTacToeState, TicTacToeMove>`
 Test-first, in `src/test/java/com/brian/onlinegame/core/tictactoe/TicTacToeRulesTest.java`, in this order:
