@@ -115,6 +115,8 @@ Seats are plain numbers in the JSON (`"toMove": 0`). Keeps JSON shapes out of th
 
 **Next up:** C1, the types and API client.
 
+**Who writes what:** Brian writes `LocalGame.tsx` (C3) and the test that the board is disabled while a request is in flight. Claude writes the rest.
+
 ### C1. Types and API client
 - [ ] `frontend/src/types/localGameTypes.ts`: `Cell`, `Seat`, `Outcome`, response type
 - [ ] A tic-tac-toe label list, `["X", "O"]`, indexed by seat. This is the only place X and O exist.
@@ -137,6 +139,7 @@ Seats are plain numbers in the JSON (`"toMove": 0`). Keeps JSON shapes out of th
 - [ ] `LocalGame`: renders the board from `newGame()`
 - [ ] `LocalGame`: a click shows the board the server returned
 - [ ] `LocalGame`: an error from the server is displayed
+- [ ] `LocalGame`: the board is disabled while a request is in flight
 - [ ] `LocalGame`: the board is disabled once the game is over
 
 ### C5. Wire it in
