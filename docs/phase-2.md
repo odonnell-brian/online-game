@@ -2,7 +2,7 @@
 
 The detailed steps and decisions for Phase 2 of the [project plan](../README.md#project-plan). Unticked steps are planned, not built.
 
-**Next up:** Part B. Read section 1 of [security-internals.md](security-internals.md) and do its hand-written filter exercise first, because it only works before B1.
+**Next up:** Part C, registration. Read section 3 of [security-internals.md](security-internals.md) first.
 
 Steps run in order, and each part ends with something you can run or test. Read the matching section of [security-internals.md](security-internals.md) before Parts B, C and D.
 
@@ -78,21 +78,21 @@ Never edit a migration that has run on a database you want to keep. Flyway store
 
 ## Part B: The filter chain
 
-Read [section 1](security-internals.md#1-the-security-filter-chain) first. Its exercise, writing a small filter by hand, only works **before** B1.
+Read [section 1](security-internals.md#1-the-security-filter-chain) first. Its exercise, writing a small filter by hand, is done and the filter is deleted.
 
 ### B1. Add Spring Security
-- [ ] Add `spring-boot-starter-security`, and `spring-boot-starter-security-test` for tests
-- [ ] Start the app before configuring anything, and see what broke. Everything is locked, and a generated password is in the log.
+- [x] Add `spring-boot-starter-security`, and `spring-boot-starter-security-test` for tests
+- [x] Start the app before configuring anything, and see what broke. Everything is locked, and a generated password is in the log.
 
 ### B2. `SecurityConfig`
-- [ ] **Brian:** a `SecurityFilterChain` bean
+- [x] **Brian:** a `SecurityFilterChain` bean
   - Public: `/api/local/**`, register and login. Everything else needs a login, so a new endpoint is locked unless someone opens it.
   - CSRF off for now, with the comment
   - An unauthenticated request gets **401, not 403**. The default is 403 when there is no form login, and the frontend needs to tell the two apart.
-- [ ] The 401 body is a `ProblemDetail`, like every other error. Requests rejected by the filter chain never reach `GlobalExceptionHandler`, so it has to be written there.
-- [ ] A `PasswordEncoder` bean, using the delegating encoder so the algorithm can change later
-- [ ] Update `LocalGameControllerTest`, which will start failing: `@WebMvcTest` applies security too
-- [ ] **Brian's test:** an unknown `/api` route without a session returns 401. It proves the default is locked.
+- [x] The 401 body is a `ProblemDetail`, like every other error. Requests rejected by the filter chain never reach `GlobalExceptionHandler`, so it has to be written there.
+- [x] A `PasswordEncoder` bean, using the delegating encoder so the algorithm can change later
+- [x] Update `LocalGameControllerTest`, which will start failing: `@WebMvcTest` applies security too
+- [x] **Brian's test** (written by Claude at Brian's request): an unknown `/api` route without a session returns 401. It proves the default is locked.
 
 **Done when:** the local game still works without a login, and any other `/api` path returns 401.
 

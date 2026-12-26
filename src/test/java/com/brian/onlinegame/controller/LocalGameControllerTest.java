@@ -9,6 +9,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.brian.onlinegame.config.GameConfig;
+import com.brian.onlinegame.config.SecurityConfig;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -28,7 +29,7 @@ import java.util.stream.Collectors;
  * {@code 1} are squares marked by that seat, and {@code .} is an empty square.
  */
 @WebMvcTest(LocalGameController.class)
-@Import(GameConfig.class)
+@Import({GameConfig.class, SecurityConfig.class})
 class LocalGameControllerTest {
 
     private static final String EMPTY = "..." + "..." + "...";
