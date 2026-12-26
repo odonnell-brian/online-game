@@ -2,7 +2,7 @@
 
 The detailed steps and decisions for Phase 2 of the [project plan](../README.md#project-plan). Unticked steps are planned, not built.
 
-**Next up:** Part C, registration. Read section 3 of [security-internals.md](security-internals.md) first.
+**Next up:** Part D, login, logout and sessions. Read sections 2 and 4 of [security-internals.md](security-internals.md) first.
 
 Steps run in order, and each part ends with something you can run or test. Read the matching section of [security-internals.md](security-internals.md) before Parts B, C and D.
 
@@ -103,17 +103,18 @@ Read [section 1](security-internals.md#1-the-security-filter-chain) first. Its e
 Read [section 3](security-internals.md#3-password-storage) first.
 
 ### C1. Request and response
-- [ ] `RegisterRequest(username, password)` with validation. A record's generated `toString()` prints every field, so override it to leave out the password, or it can end up in a log.
-- [ ] `UserResponse(id, username)`. Never return the entity.
+- [x] `RegisterRequest(username, password)` with validation. A record's generated `toString()` prints every field, so override it to leave out the password, or it can end up in a log.
+- [x] `UserResponse(id, username)`. Never return the entity.
 
 ### C2. `POST /api/auth/register`
-- [ ] **Brian:** the service method: validate, hash, save, and handle a taken name
+- [x] **Brian:** the service method: validate, hash, save, and handle a taken name
   - **The race:** two signups for the same name can both pass an "is it taken?" check. Only the unique constraint can decide.
   - Think about *when* the database reports the violation. Saving an entity does not always send the SQL immediately, so it can surface later than the code that expects it.
   - A failed insert spoils the transaction it ran in. Where should the exception be caught?
-- [ ] A taken name returns 409, and success returns 201
-- [ ] **Brian's test:** `Brian` then `brian` gets a 409
-- [ ] Tests: invalid usernames, passwords that are too short or over 72 bytes, the stored value is a hash, and no response contains it
+- [x] A taken name returns 409, and success returns 201
+- [x] **Brian's test:** `Brian` then `brian` gets a 409
+- [x] Tests: invalid usernames, passwords that are too short or over 72 bytes, the stored value is a hash, and no response contains it
+  - Also covers simultaneous signups for one name.
 
 A 409 tells anyone that a username exists. That is accepted here: usernames are public in a game, and a signup form cannot hide it.
 
