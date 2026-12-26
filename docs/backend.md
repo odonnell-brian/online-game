@@ -43,10 +43,6 @@ A two-player game on one screen. Nothing is stored, so the client sends the whol
 
 The rules come from `GameConfig`, which registers `TicTacToeRules` as a bean so `core/` needs no Spring annotations.
 
-### Operational entry: H2 console
-
-`http://localhost:8080/h2-console` with JDBC URL `jdbc:h2:file:./data/onlinegame`, user `sa`, blank password. Useful for checking what is stored.
-
 ## 3. How the pieces connect to the frameworks
 
 ### Request flow
@@ -90,13 +86,19 @@ To map a new exception, add an `@ExceptionHandler` method that returns a `Proble
 ### Spring Data JPA and Hibernate (`spring-boot-starter-data-jpa`)
 
 - There are no entities or repositories yet. The dependency and settings are kept for Phase 2.
-- `spring.jpa.hibernate.ddl-auto=update` makes Hibernate create or alter tables from the entity on startup. That is convenient for local development and not appropriate for production, where you would use migrations. The plan is to replace it with Flyway at the start of Phase 2.
+- `spring.jpa.hibernate.ddl-auto=validate` makes Hibernate check that the entities match the tables, and fail at startup if they do not. It never changes the schema. Flyway does that.
 - `spring.jpa.open-in-view=false` keeps the Hibernate session from staying open during view rendering. It is the safer default for an API.
+
+### Schema migrations (`spring-boot-starter-flyway`)
+
+- Flyway runs at startup, before Hibernate checks the schema. It applies any new file in `src/main/resources/db/migration/`, in version order, and records it in the `flyway_schema_history` table. There are no migrations yet.
+- Never edit a migration that has run on a database you want to keep. Flyway stores a checksum and refuses to start if the file changes. Add a new version instead.
+- Flyway warns that this H2 version is newer than the ones it has been verified with. It works so far, and the warning can be ignored for local development.
 
 ### Database (H2)
 
-- `spring.datasource.url=jdbc:h2:file:./data/onlinegame;AUTO_SERVER=TRUE` stores data in a file relative to the working directory, so it survives restarts. `AUTO_SERVER` lets the H2 console and the app connect at the same time.
-- To use Postgres, swap the `h2` dependency in `pom.xml` for `org.postgresql:postgresql` and update the three `spring.datasource.*` properties. No code changes are needed.
+- `spring.datasource.url=jdbc:h2:file:./data/onlinegame;AUTO_SERVER=TRUE` stores data in a file relative to the working directory, so it survives restarts. `AUTO_SERVER` lets a separate SQL client and the app connect at the same time.
+- To use Postgres, swap the `h2` dependency in `pom.xml` for `org.postgresql:postgresql` and update the three `spring.datasource.*` properties. Flyway also needs its Postgres module, `org.flywaydb:flyway-database-postgresql`.
 
 ### Build and dev tooling
 

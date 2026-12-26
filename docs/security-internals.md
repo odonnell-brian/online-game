@@ -87,7 +87,7 @@ logging.level.org.hibernate.orm.jdbc.bind=TRACE
 
 You never handle the salt, which is why it is easy not to understand it.
 
-**Make it visible.** Register two users with the same password and compare their stored hashes in the H2 console. They differ, because each has its own salt.
+**Make it visible.** Register two users with the same password and compare their stored hashes with a SQL client (see "Database" in the README). They differ, because each has its own salt.
 
 **Exercise.**
 - Time `encode()` at cost 10, 12, and 14. Pick the cost that takes about 100–250 ms on your machine, and write down why a slow hash is the point.

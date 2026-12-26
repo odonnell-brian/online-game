@@ -95,8 +95,8 @@ Spring Security, Spring's WebSocket support, React, and Hibernate handle much of
 - [x] Upgrade to current releases: Java 25 (LTS), Spring Boot 4.2 (Spring Framework 7, Spring Security 7, Hibernate 7, Jackson 3), Node 26 (LTS), React 19, Vite 8, Vitest 5, TypeScript 7
 - [x] Remove the `Idea` template feature completely (entity, repository, service, controller, frontend components, tests, and its sections in the docs). It stays as a reference until the Phase 1 board works, and goes before Phase 2 starts.
 - [x] Rename the project from its template name: package `com.brian.onlinegame`, main class `OnlineGameApplication`, Maven artifact and npm packages `online-game`
-- [ ] Turn off verbose error output that leaks internals: `server.error.include-message` and `include-binding-errors` (keep the custom `GlobalExceptionHandler` controlling responses)
-- [ ] Plan to disable or lock down the H2 console once Spring Security is added (it is an unauthenticated SQL shell)
+- [x] Turn off verbose error output that leaks internals. The old `server.error.include-*` settings are gone: Spring Boot 4 replaced them with `spring.web.error.*`, which are off by default.
+- [x] Turn off the H2 console (it is an unauthenticated SQL shell)
 
 #### Phase 1: Local game, no networking
 
@@ -108,6 +108,9 @@ Detailed steps and progress: [phase-1.md](docs/phase-1.md).
 - **Learning goal:** a clean, framework-free game core that the rest of the system calls into. Rules exist only in Java from day one, and the "intent in, new state out" shape carries over to Phase 5, where STOMP replaces REST and the board component stays the same.
 
 #### Phase 2: Users and authentication
+
+Detailed steps and progress: [phase-2.md](docs/phase-2.md).
+
 - [ ] **Add Flyway before creating any tables.** Put migrations in `src/main/resources/db/migration/`, starting with `V1__create_users.sql`, and change `ddl-auto=update` to `validate` so Hibernate checks the schema but never changes it. Use standard SQL, because Phase 8 moves to Postgres. Delete the local `data/` folder first: Flyway refuses to start on a database that already has tables it did not create.
 - [ ] Add `spring-boot-starter-security`
 - [ ] `User` entity (UUID id, username as typed, lowercase username, password hash, created at) and `UserRepository`. Other tables reference the id, never the username.
@@ -235,6 +238,7 @@ More detailed guides are in [docs/](docs/):
 - [backend.md](docs/backend.md): backend layout, entry points, and how each piece is wired to Spring
 - [frontend.md](docs/frontend.md): frontend layout, entry points, and tooling
 - [phase-1.md](docs/phase-1.md): detailed steps, progress and decisions for Phase 1
+- [phase-2.md](docs/phase-2.md): detailed steps, progress and decisions for Phase 2
 - [security-internals.md](docs/security-internals.md): what the frameworks do for security behind the scenes, and exercises for learning it
 
 ## Prerequisites
@@ -298,10 +302,11 @@ You can also hit the API directly:
 
 ## Database
 
-H2 runs inside the backend process and stores data in `./data/onlinegame` (created on first run, ignored by git). There are no tables yet: they arrive with Flyway in Phase 2. A database from before the `Idea` template feature was removed still has its unused table.
+H2 runs inside the backend process and stores data in `./data/onlinegame` (created on first run, ignored by git). Flyway creates the tables from the migrations in `src/main/resources/db/migration/`. There are none yet, so the log says "No migrations found".
 
-- Console: http://localhost:8080/h2-console
-- JDBC URL: `jdbc:h2:file:./data/onlinegame`
+The H2 console is off, because it is a SQL shell with no login. To look at the data, connect a separate SQL client, such as IntelliJ's database tool, even while the backend is running:
+
+- JDBC URL: `jdbc:h2:file:./data/onlinegame;AUTO_SERVER=TRUE`, with the full path to `data/onlinegame` if the client runs from another folder
 - User: `sa`, password: blank
 
 To reset the data, stop the backend and delete the `data/` folder.
@@ -314,7 +319,7 @@ spring.datasource.url=jdbc:h2:mem:onlinegame;DB_CLOSE_DELAY=-1
 
 ### Switching to Postgres (optional)
 
-1. In `pom.xml`, replace the `h2` dependency with `org.postgresql:postgresql`.
+1. In `pom.xml`, replace the `h2` dependency with `org.postgresql:postgresql`, and add `org.flywaydb:flyway-database-postgresql`.
 2. Update the `spring.datasource.*` lines in `application.properties`.
 3. Start a local database, for example: `docker run -e POSTGRES_PASSWORD=pw -p 5432:5432 postgres`.
 
@@ -378,5 +383,7 @@ When you change a DTO in `model/`, update `frontend/src/types/localGameTypes.ts`
 **Occasional 2 second delay on the first request after a pause.** This is a local connection-setup delay between the browser and the dev server. Keeping the proxy target as `127.0.0.1` (not `localhost`) in `frontend/vite.config.ts` avoids IPv6 lookup delays on some machines.
 
 **Backend fails at startup with an H2 database format error after pulling the upgrade.** H2 moved from 2.2 to 2.5, and newer H2 versions may not open database files written by older ones. Stop the backend and delete the `data/` folder (it only holds local dev data).
+
+**Backend fails with "Found non-empty schema(s) "PUBLIC" but no schema history table".** The local database is from before Flyway was added. Stop the backend and delete `data/onlinegame.mv.db`, or move it if you want to keep it.
 
 **`npm run setup` fails on an old Node version.** Upgrade to Node 26 (the current LTS). Vite 8, Vitest 5, and jsdom 31 require Node 22.22+ at minimum.

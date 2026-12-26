@@ -113,7 +113,7 @@ Seats are plain numbers in the JSON (`"toMove": 0`). Keeps JSON shapes out of th
 
 ## Part C: React hot-seat board
 
-**Next up:** Phase 1 is finished. Start Phase 2 in the README, beginning with Flyway.
+**Next up:** Phase 1 is finished. Continue with [phase-2.md](phase-2.md).
 
 **Who writes what:** Brian writes `LocalGame.tsx` (C3) and the test that the board is disabled while a request is in flight. Claude writes the rest.
 
