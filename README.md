@@ -302,7 +302,7 @@ You can also hit the API directly:
 
 ## Database
 
-H2 runs inside the backend process and stores data in `./data/onlinegame` (created on first run, ignored by git). Flyway creates the tables from the migrations in `src/main/resources/db/migration/`. There are none yet, so the log says "No migrations found".
+H2 runs inside the backend process and stores data in `./data/onlinegame` (created on first run, ignored by git). Flyway creates the tables from the migrations in `src/main/resources/db/migration/`.
 
 The H2 console is off, because it is a SQL shell with no login. To look at the data, connect a separate SQL client, such as IntelliJ's database tool, even while the backend is running:
 

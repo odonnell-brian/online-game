@@ -2,7 +2,7 @@
 
 The detailed steps and decisions for Phase 2 of the [project plan](../README.md#project-plan). Unticked steps are planned, not built.
 
-**Next up:** A3, the `users` table and entity (Brian writes the migration and the entity).
+**Next up:** Part B. Read section 1 of [security-internals.md](security-internals.md) and do its hand-written filter exercise first, because it only works before B1.
 
 Steps run in order, and each part ends with something you can run or test. Read the matching section of [security-internals.md](security-internals.md) before Parts B, C and D.
 
@@ -60,15 +60,15 @@ These are easy to change later.
 - [x] Change `spring.jpa.hibernate.ddl-auto` from `update` to `validate`, so Hibernate checks the schema but never changes it
 - [x] Move the old local database out of the way. It still had the `Idea` table, and Flyway refuses to start on a database with tables it did not create. On another PC, delete or move `data/onlinegame.mv.db` once.
 
-### A3. The `users` table and entity
-- [ ] **Brian:** `src/main/resources/db/migration/V1__create_users.sql`
+### A3. The `users` table and entity ✅
+- [x] **Brian:** `src/main/resources/db/migration/V1__create_users.sql`
   - Columns: id (UUID), username as typed, lowercase username, password hash, created at
   - Unique constraint on the lowercase username. Give it a name, so C2 can tell it apart from other violations.
   - Standard SQL only, because Phase 8 moves to Postgres. `user` is a reserved word there, so the table is `users`.
-- [ ] **Brian:** `User` entity in the `entity` package
-- [ ] `UserRepository`, with a lookup by lowercase username
-- [ ] Lowercase in **one place**, with `Locale.ROOT`. With a Turkish locale, `"BRIAN".toLowerCase()` gives a dotless `ı`, and the lookup fails.
-- [ ] Repository test: the migration runs, the entity matches it, and `Brian` then `brian` breaks the constraint
+- [x] **Brian:** `User` entity in the `entity` package
+- [x] `UserRepository`, with a lookup by lowercase username
+- [x] Lowercase in **one place**, with `Locale.ROOT` (`Usernames.normalize`). With a Turkish locale, `"BRIAN".toLowerCase()` gives a dotless `ı`, and the lookup fails.
+- [x] Repository test: the migration runs, the entity matches it, and `Brian` then `brian` breaks the constraint
 
 Never edit a migration that has run on a database you want to keep. Flyway stores a checksum and refuses to start if the file changes. Add `V2__...` instead.
 
