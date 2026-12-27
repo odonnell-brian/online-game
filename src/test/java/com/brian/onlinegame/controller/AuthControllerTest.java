@@ -7,11 +7,13 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.brian.onlinegame.config.SecurityConfig;
 import com.brian.onlinegame.entity.User;
+import com.brian.onlinegame.exception.TooManyLoginAttemptsException;
 import com.brian.onlinegame.exception.UsernameTakenException;
 import com.brian.onlinegame.security.SessionLogin;
 import com.brian.onlinegame.service.RegistrationService;
@@ -26,6 +28,8 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
+
+import java.time.Duration;
 
 /** The HTTP side of accounts: validation, status codes and response bodies. The service is a fake. */
 @WebMvcTest(AuthController.class)
@@ -89,6 +93,22 @@ class AuthControllerTest {
         registerJson("{}").andExpect(status().isBadRequest()).andExpect(jsonPath("$.errors.length()").value(2));
     }
 
+    @Test
+    void login_tooManyAttemptsReturns429WithTheWait() throws Exception {
+        when(sessionLogin.login(any(), any(), any(), any())).thenThrow(new TooManyLoginAttemptsException(Duration.ofMillis(1500)));
+
+        login("Brian", PASSWORD)
+                .andExpect(status().isTooManyRequests())
+                .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(header().string("Retry-After", "2"));
+    }
+
+    @Test
+    void login_usernameTooLongToExistReturns400() throws Exception {
+        login("a".repeat(21), PASSWORD).andExpect(status().isBadRequest()).andExpect(jsonPath("$.errors[0].field").value("username"));
+        verifyNoInteractions(sessionLogin);
+    }
+
     // Helpers
 
     private ResultActions expectInvalid(ResultActions result, String field) throws Exception {
@@ -104,5 +124,10 @@ class AuthControllerTest {
 
     private ResultActions registerJson(String json) throws Exception {
         return mvc.perform(post("/api/auth/register").contentType(MediaType.APPLICATION_JSON).content(json));
+    }
+
+    private ResultActions login(String username, String password) throws Exception {
+        String json = "{\"username\":\"%s\",\"password\":\"%s\"}".formatted(username, password);
+        return mvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON).content(json));
     }
 }

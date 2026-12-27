@@ -2,7 +2,7 @@
 
 The detailed steps and decisions for Phase 2 of the [project plan](../README.md#project-plan). Unticked steps are planned, not built.
 
-**Next up:** Part E, login throttling. The hand-written login exercise is on the local branch `spike/hand-written-login` (never merge it).
+**Next up:** Part F, the frontend, starting with F1. The hand-written login exercise is on the local branch `spike/hand-written-login` (never merge it).
 
 Steps run in order, and each part ends with something you can run or test. Read the matching section of [security-internals.md](security-internals.md) before Parts B, C and D.
 
@@ -151,14 +151,15 @@ Read [section 2](security-internals.md#2-authentication-flow) and [section 4](se
 
 ## Part E: Login throttling
 
-- [ ] **Brian:** limit repeated failed logins, returning 429
+- [x] **Brian:** limit repeated failed logins, returning 429
+  - **Decided:** count by username and IP address together. Nobody can lock someone out from another address. An attacker with many addresses still gets a new set of attempts from each one, which is accepted for a small game.
   - **What to count by.** By username, an attacker can lock someone else out on purpose. By IP address, one attacker with many addresses gets through, and people sharing an address block each other. Behind the Vite proxy, every request appears to come from `127.0.0.1`.
   - **Memory.** An in-memory count is fine for one server, but it must have a size limit, or made-up usernames fill it.
   - **Order.** Check before hashing. BCrypt is slow on purpose, which makes login a cheap way to overload the server.
   - **Clock.** Pass in a `Clock`, so tests do not have to wait.
-- [ ] Unknown usernames are throttled exactly like real ones, or the 429 reveals which names exist
-- [ ] **Brian's test:** the limit applies, then expires
-- [ ] Test: a successful login resets the count
+- [x] Unknown usernames are throttled exactly like real ones, or the 429 reveals which names exist
+- [x] **Brian's test:** the limit applies, then expires
+- [x] Test: a successful login resets the count
 
 **Done when:** a loop of wrong passwords starts getting 429, and a correct login works again after the wait.
 

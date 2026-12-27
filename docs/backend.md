@@ -14,7 +14,7 @@ online-game/
     │   ├── core/                            Game rules and types, plain Java
     │   ├── config/GameConfig.java           Registers the rules as Spring beans
     │   ├── config/SecurityConfig.java       Login rules and password hashing
-    │   ├── security/                        Login, the logged-in user and the 401 response
+    │   ├── security/                        Login, its throttle, the logged-in user and the 401 response
     │   ├── controller/                      REST endpoints
     │   ├── service/                         Business logic
     │   ├── validation/                      Custom validation annotations
@@ -88,6 +88,7 @@ HTTP request
 | `UsernameTakenException` | 409 |
 | Validation failure (adds an `errors` array) | 400 |
 | Wrong password or unknown username (the same response for both) | 401 |
+| Too many login attempts (adds a `Retry-After` header) | 429 |
 | Not logged in (written by `ProblemDetailEntryPoint`, because the security filters run before Spring MVC) | 401 |
 | Malformed JSON, wrong HTTP method, unknown route | 400 / 405 / 404 (handled by the `ResponseEntityExceptionHandler` base class) |
 | Anything else | 500 with a generic message. The real exception is logged, never sent to the client. |
@@ -137,3 +138,4 @@ To map a new exception, add an `@ExceptionHandler` method that returns a `Proble
 - **CORS.** Not configured. In dev the Vite proxy avoids CORS. For a deployed split frontend you would add CORS configuration or serve the built frontend from Spring's `static` folder.
 - **Passwords in logs.** Devtools turns on `spring.mvc.log-resolved-exception`, and that log line includes the rejected value of a failed validation, such as a password. `application.properties` turns it off.
 - **Session cookie.** `application.properties` sets `HttpOnly` and `SameSite=Lax`. `Secure` is off for local HTTP. Turn it on wherever the app runs on HTTPS by setting `SERVER_SERVLET_SESSION_COOKIE_SECURE=true`.
+- **Login throttle.** `LoginThrottle` allows 5 attempts per username and IP address in 5 minutes (the `app.login-throttle` settings). Every attempt counts before the password is checked, and a successful login clears the count. Counts are in memory, so a restart clears them and several servers would not share them. Behind a proxy, every request seems to come from the proxy's address, which makes this a limit per username. That is already so behind Vite's dev proxy, and has to be solved before deploying behind one (Phase 9).

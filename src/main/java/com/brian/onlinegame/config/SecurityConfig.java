@@ -42,7 +42,7 @@ public class SecurityConfig {
                 .csrf(AbstractHttpConfigurer::disable)
                 .exceptionHandling(exceptions -> exceptions.authenticationEntryPoint(entryPoint));
 
-        // POST only. While CSRF protection is off, logoutUrl would also accept GET, so an image on another site could log people out.
+        // POST only. While CSRF protection is off, logoutUrl would also accept GET, so a link on another site could log people out.
         http.logout(logout ->
                 logout.logoutRequestMatcher(PathPatternRequestMatcher.pathPattern(HttpMethod.POST, "/api/auth/logout"))
                         .logoutSuccessHandler(new HttpStatusReturningLogoutSuccessHandler(HttpStatus.NO_CONTENT)));
