@@ -2,7 +2,7 @@
 
 The detailed steps and decisions for Phase 2 of the [project plan](../README.md#project-plan). Unticked steps are planned, not built.
 
-**Next up:** Part D, login, logout and sessions. Read sections 2 and 4 of [security-internals.md](security-internals.md) first.
+**Next up:** D2, logout. The hand-written login exercise is on the local branch `spike/hand-written-login` (never merge it).
 
 Steps run in order, and each part ends with something you can run or test. Read the matching section of [security-internals.md](security-internals.md) before Parts B, C and D.
 
@@ -127,17 +127,17 @@ A 409 tells anyone that a username exists. That is accepted here: usernames are 
 Read [section 2](security-internals.md#2-authentication-flow) and [section 4](security-internals.md#4-sessions-and-cookies) first. The section 2 exercise, a login written by hand, fits before D1.
 
 ### D1. `POST /api/auth/login`
-- [ ] **Brian:** a `UserDetailsService` that looks users up by lowercase username
+- [x] **Brian:** a `UserDetailsService` that looks users up by lowercase username
   - Decide what goes in the session. Later phases need the user's id on every request, and the password hash should not stay there.
-- [ ] **Brian:** the login endpoint, using `AuthenticationManager`. Spring's own login filter does two things that a controller must do itself:
+- [x] **Brian:** the login endpoint, using `AuthenticationManager`. Spring's own login filter does two things that a controller must do itself:
   1. **Save the `SecurityContext` to the session.** Skip it and login returns 200, but the next request is anonymous.
   2. **Change the session ID.** Skip it and session fixation is possible. The README says to verify that protection is on, but it does not run by itself for a login in your own controller.
-- [ ] Wrong password and unknown user return the same 401, "Invalid username or password". Map it in `GlobalExceptionHandler`, or its catch-all turns a failed login into a 500.
-- [ ] **Brian's test:** log in, then call `/api/auth/me` with the same session. Asserting only that login returns 200 would miss trap 1.
-- [ ] Tests: the session ID changes on login, logging in as `BRIAN` works, and both failures return identical bodies
+- [x] Wrong password and unknown user return the same 401, "Invalid username or password". Map it in `GlobalExceptionHandler`, or its catch-all turns a failed login into a 500.
+- [x] **Brian's test:** log in, then call `/api/auth/me` with the same session. Asserting only that login returns 200 would miss trap 1.
+- [x] Tests: the session ID changes on login, logging in as `BRIAN` works, and both failures return identical bodies
 
 ### D2. `GET /api/auth/me` and `POST /api/auth/logout`
-- [ ] `me` returns the current user, or 401 when nobody is logged in
+- [x] `me` returns the current user, or 401 when nobody is logged in
 - [ ] `logout` ends the session on the server and returns 204. Spring's default is a redirect to a login page, which makes no sense for JSON.
 - [ ] Test: the old session cookie does not work after logout. Deleting the cookie in the browser is not enough.
 

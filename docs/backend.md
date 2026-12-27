@@ -14,7 +14,7 @@ online-game/
     │   ├── core/                            Game rules and types, plain Java
     │   ├── config/GameConfig.java           Registers the rules as Spring beans
     │   ├── config/SecurityConfig.java       Login rules and password hashing
-    │   ├── security/                        The 401 response
+    │   ├── security/                        Login, the logged-in user and the 401 response
     │   ├── controller/                      REST endpoints
     │   ├── service/                         Business logic
     │   ├── validation/                      Custom validation annotations
@@ -45,6 +45,8 @@ A two-player game on one screen. Nothing is stored, so the client sends the whol
 | GET | `/api/local/new` | Returns an empty board |
 | POST | `/api/local/move` | Applies a move and returns the new state and outcome. An illegal move returns 422 with a `reason` code. |
 | POST | `/api/auth/register` | Creates an account and returns 201 with its id and username. A taken name returns 409. |
+| POST | `/api/auth/login` | Logs in and returns the id and username. The session cookie keeps later requests logged in. |
+| GET | `/api/auth/me` | Returns the current user, or 401 when nobody is logged in |
 
 The rules come from `GameConfig`, which registers `TicTacToeRules` as a bean so `core/` needs no Spring annotations.
 
@@ -84,6 +86,7 @@ HTTP request
 | `MoveRejectedException` (the rules do not allow the move; adds a `reason` code) | 422 |
 | `UsernameTakenException` | 409 |
 | Validation failure (adds an `errors` array) | 400 |
+| Wrong password or unknown username (the same response for both) | 401 |
 | Not logged in (written by `ProblemDetailEntryPoint`, because the security filters run before Spring MVC) | 401 |
 | Malformed JSON, wrong HTTP method, unknown route | 400 / 405 / 404 (handled by the `ResponseEntityExceptionHandler` base class) |
 | Anything else | 500 with a generic message. The real exception is logged, never sent to the client. |
@@ -129,6 +132,6 @@ To map a new exception, add an `@ExceptionHandler` method that returns a `Proble
 - **Stateless endpoint.** The server has to trust the board the client sends. That is fine for a game on one screen, and it is why online games will keep their state on the server.
 - **Constructor injection.** The controller takes the rules through its constructor, so its dependencies are explicit and a test can choose what to pass in.
 - **Testing.** Plain JUnit for the rules, `@WebMvcTest` with `MockMvc` for controller and validation behavior, and `GlobalExceptionHandlerTest` for error handling every endpoint shares.
-- **Security.** `SecurityConfig` requires a login for every path except the local game, register and login. Login is planned (Phase 2, Part D), so nobody can log in yet. CSRF protection is off until Phase 3, so only run the app locally.
+- **Security.** `SecurityConfig` requires a login for every path except the local game, register and login. `SessionLogin` stores a login in the HTTP session, which is in memory, so a restart logs everyone out. Logout is planned (Phase 2, step D2). CSRF protection is off until Phase 3, so only run the app locally.
 - **CORS.** Not configured. In dev the Vite proxy avoids CORS. For a deployed split frontend you would add CORS configuration or serve the built frontend from Spring's `static` folder.
 - **Passwords in logs.** Devtools turns on `spring.mvc.log-resolved-exception`, and that log line includes the rejected value of a failed validation, such as a password. `application.properties` turns it off.

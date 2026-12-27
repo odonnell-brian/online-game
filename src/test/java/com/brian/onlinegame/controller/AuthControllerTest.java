@@ -13,6 +13,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.brian.onlinegame.config.SecurityConfig;
 import com.brian.onlinegame.entity.User;
 import com.brian.onlinegame.exception.UsernameTakenException;
+import com.brian.onlinegame.security.SessionLogin;
 import com.brian.onlinegame.service.RegistrationService;
 
 import org.junit.jupiter.api.Test;
@@ -35,6 +36,7 @@ class AuthControllerTest {
 
     @Autowired private MockMvc mvc;
     @MockitoBean private RegistrationService registration;
+    @MockitoBean private SessionLogin sessionLogin;
 
     @Test
     void register_returns201WithoutThePasswordOrHash() throws Exception {
