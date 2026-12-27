@@ -20,7 +20,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
-/** Accounts and sessions. Logout is planned (Phase 2, step D2). */
+/** Accounts and sessions. Logout is not here: Spring Security handles it, as set up in {@code SecurityConfig}. */
 @RestController
 @RequestMapping("/api/auth")
 public class AuthController {

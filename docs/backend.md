@@ -47,6 +47,7 @@ A two-player game on one screen. Nothing is stored, so the client sends the whol
 | POST | `/api/auth/register` | Creates an account and returns 201 with its id and username. A taken name returns 409. |
 | POST | `/api/auth/login` | Logs in and returns the id and username. The session cookie keeps later requests logged in. |
 | GET | `/api/auth/me` | Returns the current user, or 401 when nobody is logged in |
+| POST | `/api/auth/logout` | Ends the session on the server and returns 204, even when nobody is logged in |
 
 The rules come from `GameConfig`, which registers `TicTacToeRules` as a bean so `core/` needs no Spring annotations.
 
@@ -132,6 +133,6 @@ To map a new exception, add an `@ExceptionHandler` method that returns a `Proble
 - **Stateless endpoint.** The server has to trust the board the client sends. That is fine for a game on one screen, and it is why online games will keep their state on the server.
 - **Constructor injection.** The controller takes the rules through its constructor, so its dependencies are explicit and a test can choose what to pass in.
 - **Testing.** Plain JUnit for the rules, `@WebMvcTest` with `MockMvc` for controller and validation behavior, and `GlobalExceptionHandlerTest` for error handling every endpoint shares.
-- **Security.** `SecurityConfig` requires a login for every path except the local game, register and login. `SessionLogin` stores a login in the HTTP session, which is in memory, so a restart logs everyone out. Logout is planned (Phase 2, step D2). CSRF protection is off until Phase 3, so only run the app locally.
+- **Security.** `SecurityConfig` requires a login for every path except the local game, register and login. `SessionLogin` stores a login in the HTTP session, which is in memory, so a restart logs everyone out. Logout is handled by Spring Security's own filter, not a controller. CSRF protection is off until Phase 3, so only run the app locally.
 - **CORS.** Not configured. In dev the Vite proxy avoids CORS. For a deployed split frontend you would add CORS configuration or serve the built frontend from Spring's `static` folder.
 - **Passwords in logs.** Devtools turns on `spring.mvc.log-resolved-exception`, and that log line includes the rejected value of a failed validation, such as a password. `application.properties` turns it off.

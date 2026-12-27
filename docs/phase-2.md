@@ -2,7 +2,7 @@
 
 The detailed steps and decisions for Phase 2 of the [project plan](../README.md#project-plan). Unticked steps are planned, not built.
 
-**Next up:** D2, logout. The hand-written login exercise is on the local branch `spike/hand-written-login` (never merge it).
+**Next up:** D3, cookie settings. The hand-written login exercise is on the local branch `spike/hand-written-login` (never merge it).
 
 Steps run in order, and each part ends with something you can run or test. Read the matching section of [security-internals.md](security-internals.md) before Parts B, C and D.
 
@@ -138,8 +138,8 @@ Read [section 2](security-internals.md#2-authentication-flow) and [section 4](se
 
 ### D2. `GET /api/auth/me` and `POST /api/auth/logout`
 - [x] `me` returns the current user, or 401 when nobody is logged in
-- [ ] `logout` ends the session on the server and returns 204. Spring's default is a redirect to a login page, which makes no sense for JSON.
-- [ ] Test: the old session cookie does not work after logout. Deleting the cookie in the browser is not enough.
+- [x] `logout` ends the session on the server and returns 204. Spring's default is a redirect to a login page, which makes no sense for JSON.
+- [x] Test: the old session cookie does not work after logout. Deleting the cookie in the browser is not enough.
 
 ### D3. Cookie settings
 - [ ] Set `server.servlet.session.cookie.http-only=true` and `same-site=lax` explicitly, so they do not depend on defaults
