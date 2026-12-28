@@ -19,11 +19,13 @@ online-game/
         │   ├── http.ts           Generic request<T>() fetch helper
         │   ├── authApi.ts        Register, login, logout and current user calls
         │   └── localGameApi.ts   New game and move calls
+        ├── auth/useAuth.tsx      Who is logged in, plus login, register and logout (not used by App yet)
         ├── component/
         │   ├── LocalGame.tsx     Local game: state, requests and errors
         │   ├── GameStatus.tsx    Whose turn it is, or how the game ended
         │   ├── Board.tsx         Draws the tic-tac-toe board
         │   └── ticTacToeLabels.ts  X and O, indexed by seat
+        ├── util/errorUtils.ts    Turns anything thrown into a message to show
         ├── types/                Types mirroring the backend DTOs
         └── styles.css            Global styles
 ```

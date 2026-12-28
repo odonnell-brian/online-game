@@ -3,10 +3,7 @@ import { LocalGameState } from "../types/localGameTypes";
 import { Board } from "./Board";
 import { GameStatus } from "./GameStatus";
 import { localGameApi } from "../api/localGameApi";
-
-function errorMessage(err: unknown): string {
-  return err instanceof Error ? err.message : "Something went wrong";
-}
+import { errorMessage } from "../util/errorUtils";
 
 /** A two-player game on one screen. The server applies every move. */
 export function LocalGame() {

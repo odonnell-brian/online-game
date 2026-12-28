@@ -2,7 +2,7 @@
 
 The detailed steps and decisions for Phase 2 of the [project plan](../README.md#project-plan). Unticked steps are planned, not built.
 
-**Next up:** F2, `useAuth`. The hand-written login exercise is on the local branch `spike/hand-written-login` (never merge it).
+**Next up:** F3, the pages and routes. Brian's test from F2 goes with it, because it needs the login page. The hand-written login exercise is on the local branch `spike/hand-written-login` (never merge it).
 
 Steps run in order, and each part ends with something you can run or test. Read the matching section of [security-internals.md](security-internals.md) before Parts B, C and D.
 
@@ -174,10 +174,12 @@ Read [section 2](security-internals.md#2-authentication-flow) and [section 4](se
 - [x] The README step says to send `credentials: 'include'`. Left out, because it isn't needed while Vite's proxy keeps everything on one origin: `fetch` already sends cookies to the same origin.
 
 ### F2. `useAuth`
-- [ ] **Brian:** a context that holds the current user and offers `login`, `register` and `logout`
+- [x] **Brian:** a context that holds the current user and offers `login`, `register` and `logout`
   - There are three states, not two: logged in, logged out, and **not known yet**. Without the third, a refresh flashes the login page at someone who is logged in.
   - A 401 means different things: from `me` it means "logged out", from `login` it means "wrong password", and from anything else it means "your session ended". A single redirect in `http.ts` cannot tell these apart, so decide where each is handled.
   - A failed `me` because the backend is down is not the same as being logged out.
+  - **Decided:** a failed `login`, `register` or `logout` goes back to the caller and leaves the state alone. `register` does not log the new user in.
+  - **Still open:** the "your session ended" 401. No page calls another endpoint that needs a login until Phase 4, so handle it there.
 - [ ] **Brian's test:** a refresh with a valid session never shows the login page
 
 ### F3. Pages and routes
