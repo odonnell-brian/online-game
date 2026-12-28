@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { request } from "./http";
+import { ApiError, request } from "./http";
 import { jsonResponse } from "../test/fixtures";
 
 describe("request", () => {
@@ -52,6 +52,24 @@ describe("request", () => {
     );
 
     await expect(request("/api/x")).rejects.toThrow("Game 9 not found.");
+  });
+
+  it("throws an ApiError that carries the status", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(jsonResponse({ detail: "That username is taken." }, 409)),
+    );
+
+    const error = await request("/api/x").catch((err: unknown) => err);
+
+    expect(error).toBeInstanceOf(ApiError);
+    expect(error).toMatchObject({ status: 409, message: "That username is taken." });
+  });
+
+  it("returns undefined for a 204, which has no body to parse", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(null, { status: 204 })));
+
+    await expect(request<void>("/api/x")).resolves.toBeUndefined();
   });
 
   it("falls back to the status code when the body is not JSON", async () => {

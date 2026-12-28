@@ -17,13 +17,14 @@ online-game/
         ├── App.tsx               Page shell, renders LocalGame
         ├── api/
         │   ├── http.ts           Generic request<T>() fetch helper
+        │   ├── authApi.ts        Register, login, logout and current user calls
         │   └── localGameApi.ts   New game and move calls
         ├── component/
         │   ├── LocalGame.tsx     Local game: state, requests and errors
         │   ├── GameStatus.tsx    Whose turn it is, or how the game ended
         │   ├── Board.tsx         Draws the tic-tac-toe board
         │   └── ticTacToeLabels.ts  X and O, indexed by seat
-        ├── types/localGameTypes.ts  Types mirroring the local game DTOs
+        ├── types/                Types mirroring the backend DTOs
         └── styles.css            Global styles
 ```
 
@@ -92,7 +93,8 @@ Because the browser sees one origin, **no CORS configuration is needed** on the 
 
 ### Error handling path
 
-- `request()` in `api/http.ts` checks `res.ok`. On failure it parses the backend's problem response and throws an `Error` using the first field error (such as `"cells must contain exactly 9 squares"`), then `detail`, then a generic status string.
+- `request()` in `api/http.ts` checks `res.ok`. On failure it parses the backend's problem response and throws an `ApiError` using the first field error (such as `"cells must contain exactly 9 squares"`), then `detail`, then a generic status string. Its `status` lets callers tell a 401 from a 409. If `fetch` gets no answer at all, it throws its own `TypeError`.
+- A 204 has no body, so `request<void>()` returns `undefined`.
 - `LocalGame` catches failures from loading and moving, and stores the message in `error`, which renders in red (`role="alert"`) below the board. The board keeps its last state, so the players can carry on. Each new request clears the previous error.
 
 ### Root runner

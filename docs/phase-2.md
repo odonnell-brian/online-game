@@ -2,7 +2,7 @@
 
 The detailed steps and decisions for Phase 2 of the [project plan](../README.md#project-plan). Unticked steps are planned, not built.
 
-**Next up:** Part F, the frontend, starting with F1. The hand-written login exercise is on the local branch `spike/hand-written-login` (never merge it).
+**Next up:** F2, `useAuth`. The hand-written login exercise is on the local branch `spike/hand-written-login` (never merge it).
 
 Steps run in order, and each part ends with something you can run or test. Read the matching section of [security-internals.md](security-internals.md) before Parts B, C and D.
 
@@ -167,11 +167,11 @@ Read [section 2](security-internals.md#2-authentication-flow) and [section 4](se
 
 ## Part F: Frontend
 
-### F1. `http.ts` and the API client
-- [ ] Throw an `ApiError` that carries the status, so callers can tell 401 from 409
-- [ ] Handle an empty response. `request()` always parses JSON, so the 204 from logout would throw.
-- [ ] `authApi.ts`: `register`, `login`, `logout`, `me`
-- [ ] The README step says to send `credentials: 'include'`. It isn't needed while Vite's proxy keeps everything on one origin: `fetch` already sends cookies to the same origin.
+### F1. `http.ts` and the API client ✅
+- [x] Throw an `ApiError` that carries the status, so callers can tell 401 from 409
+- [x] Handle an empty response. `request()` always parsed JSON, so the 204 from logout would have thrown.
+- [x] `authApi.ts`: `register`, `login`, `logout`, `me`
+- [x] The README step says to send `credentials: 'include'`. Left out, because it isn't needed while Vite's proxy keeps everything on one origin: `fetch` already sends cookies to the same origin.
 
 ### F2. `useAuth`
 - [ ] **Brian:** a context that holds the current user and offers `login`, `register` and `logout`
