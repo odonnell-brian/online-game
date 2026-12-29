@@ -2,7 +2,7 @@
 
 The detailed steps and decisions for Phase 2 of the [project plan](../README.md#project-plan). Unticked steps are planned, not built.
 
-**Next up:** F3, the pages and routes. Brian's test from F2 goes with it, because it needs the login page. The hand-written login exercise is on the local branch `spike/hand-written-login` (never merge it).
+**Next up:** Part G, wrapping up the phase. The hand-written login exercise is on the local branch `spike/hand-written-login` (never merge it).
 
 Steps run in order, and each part ends with something you can run or test. Read the matching section of [security-internals.md](security-internals.md) before Parts B, C and D.
 
@@ -44,8 +44,9 @@ These are easy to change later.
 | Login, session handling, `UserDetailsService` | Brian | Authentication code |
 | Login throttling | Brian | Security decision with real trade-offs |
 | `useAuth` | Brian | State, timing and failure |
+| `RequireAuth`, the login page's submit logic | Brian | Authentication code, and the first form that sends a request |
 | One or two tests per part, marked below | Brian | The cases most likely to break |
-| Flyway dependency and settings, repository, DTOs, error mappings, `http.ts` changes, pages, routes, styling, other tests, docs | Claude | Routine, or a repeat of an existing pattern |
+| Flyway dependency and settings, repository, DTOs, error mappings, `http.ts` changes, other pages, routes, styling, other tests, docs | Claude | Routine, or a repeat of an existing pattern |
 
 ---
 
@@ -180,13 +181,17 @@ Read [section 2](security-internals.md#2-authentication-flow) and [section 4](se
   - A failed `me` because the backend is down is not the same as being logged out.
   - **Decided:** a failed `login`, `register` or `logout` goes back to the caller and leaves the state alone. `register` does not log the new user in.
   - **Still open:** the "your session ended" 401. No page calls another endpoint that needs a login until Phase 4, so handle it there.
-- [ ] **Brian's test:** a refresh with a valid session never shows the login page
+- [x] **Brian's test** (written by Claude at Brian's request): a refresh with a valid session never shows the login page
 
-### F3. Pages and routes
-- [ ] Add React Router, with login and register pages and a header showing who is logged in
-- [ ] A wrapper for pages that need a login. It is for convenience only: the server's 401 is the protection.
-- [ ] Use `autocomplete="username"`, `current-password` and `new-password`, so password managers work
-- [ ] Tests: each form shows the server's error, and a protected page sends you to login and back
+### F3. Pages and routes ✅
+- [x] Add React Router, with login and register pages and a header showing who is logged in
+- [x] **Brian:** `RequireAuth`, a wrapper for pages that need a login. It is for convenience only: the server's 401 is the protection.
+  - `/lobby` is a placeholder until Phase 4, so there is a page to protect.
+  - **Decided:** the page to return to is kept in React Router's `location.state`, not in a `?next=` parameter. Anyone can write a link with `?next=`, which risks an open redirect. A link cannot set `location.state`.
+- [x] **Brian:** the login page's submit logic
+- [x] After registering, go to the login page with a message, and still return to the protected page after logging in
+- [x] Use `autocomplete="username"`, `current-password` and `new-password`, so password managers work
+- [x] Tests: each form shows the server's error, and a protected page sends you to login and back
 
 **Done when:** you can register, refresh and still be logged in, log out, and be sent to login from a protected page.
 

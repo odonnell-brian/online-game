@@ -57,3 +57,51 @@ button:hover {
   color: #c62828;
   font-size: 0.85rem;
 }
+
+.site-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.5rem;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+.site-header h1 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.site-header nav,
+.account {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.account {
+  margin-left: auto;
+}
+
+.credentials {
+  display: grid;
+  gap: 1rem;
+  max-width: 18rem;
+}
+
+.credentials label {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.credentials input {
+  padding: 0.5rem;
+  border: 1px solid #c8c8d0;
+  border-radius: 6px;
+  font: inherit;
+}
+
+.credentials .error {
+  margin: 0;
+}

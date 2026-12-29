@@ -294,6 +294,7 @@ Vite proxies any request starting with `/api` to the backend at `http://127.0.0.
 1. Open http://localhost:5173.
 2. Play a move. X should appear, and the status should change to "O to move".
 3. Click the same square again. "Move rejected: SQUARE_OCCUPIED" should appear.
+4. Click "Lobby". The login page should appear. Register, then log in, and you should land on the lobby with your username in the header.
 
 You can also hit the API directly:
 
@@ -346,15 +347,17 @@ spring.datasource.url=jdbc:h2:mem:onlinegame;DB_CLOSE_DELAY=-1
     ├── vite.config.ts           Dev server and /api proxy
     ├── tsconfig.json
     └── src/
-        ├── main.tsx             Mounts React
-        ├── App.tsx              Page shell
-        ├── api/                 http.ts (fetch helper), localGameApi.ts (backend calls)
-        ├── component/           LocalGame (state + requests), GameStatus, Board
-        ├── types/localGameTypes.ts  Types mirroring the backend DTOs
+        ├── main.tsx             Mounts React, the router and AuthProvider
+        ├── App.tsx              Header and routes
+        ├── api/                 http.ts (fetch helper), authApi.ts and localGameApi.ts (backend calls)
+        ├── auth/                useAuth (who is logged in), RequireAuth (guards pages)
+        ├── page/                Login, register, lobby placeholder, not found
+        ├── component/           Header, forms, and the local game
+        ├── types/               Types mirroring the backend DTOs
         └── styles.css
 ```
 
-When you change a DTO in `model/`, update `frontend/src/types/localGameTypes.ts` to match.
+When you change a DTO in `model/`, update the matching file in `frontend/src/types/`.
 
 ## Useful commands
 

@@ -13,14 +13,20 @@ online-game/
     ├── vite.config.ts            Dev server, React plugin, /api proxy
     ├── tsconfig.json             TypeScript settings (strict)
     └── src/
-        ├── main.tsx              JavaScript entry: mounts React
-        ├── App.tsx               Page shell, renders LocalGame
+        ├── main.tsx              JavaScript entry: mounts React, the router and AuthProvider
+        ├── App.tsx               Header and routes
         ├── api/
         │   ├── http.ts           Generic request<T>() fetch helper
         │   ├── authApi.ts        Register, login, logout and current user calls
         │   └── localGameApi.ts   New game and move calls
-        ├── auth/useAuth.tsx      Who is logged in, plus login, register and logout (not used by App yet)
+        ├── auth/
+        │   ├── useAuth.tsx       Who is logged in, plus login, register and logout
+        │   └── RequireAuth.tsx   Sends logged-out visitors to the login page
+        ├── page/                 One component per route: login, register, lobby (placeholder), not found
         ├── component/
+        │   ├── Header.tsx        Links, and who is logged in
+        │   ├── LogoutButton.tsx  Logs out, and says why if that fails
+        │   ├── CredentialsForm.tsx  Username and password fields for login and register
         │   ├── LocalGame.tsx     Local game: state, requests and errors
         │   ├── GameStatus.tsx    Whose turn it is, or how the game ended
         │   ├── Board.tsx         Draws the tic-tac-toe board
@@ -40,11 +46,19 @@ Vite serves `index.html` as the page. It contains a `<div id="root">` and a `<sc
 
 ### JavaScript entry: `src/main.tsx`
 
-Imports `App` and the stylesheet, then calls React's `createRoot(document.getElementById('root')!).render(<App />)`. This is the only place React is attached to the page.
+Imports `App` and the stylesheet, then renders `App` inside `BrowserRouter` and `AuthProvider`. This is the only place React is attached to the page.
 
 ### Application entry: `src/App.tsx`
 
-The root component. It renders the page heading and `LocalGame`, which plays a hot-seat game through `/api/local`.
+The root component. It renders the header and the routes:
+
+| Path | Page | Needs a login |
+| --- | --- | --- |
+| `/` | `LocalGame`, a hot-seat game through `/api/local` | No |
+| `/login`, `/register` | The login and register pages | No |
+| `/lobby` | A placeholder until Phase 4 | Yes |
+
+Pages that need a login go inside the `RequireAuth` route. It is for convenience only: the server's 401 is the protection. It passes the current location to the login page in `location.state.from`, so logging in returns there.
 
 ### Developer entry: npm scripts
 
@@ -58,7 +72,7 @@ The root component. It renders the page heading and `LocalGame`, which plays a h
 
 ### Tests
 
-Tests use **Vitest** (configured in the `test` block of `vite.config.ts`) with **React Testing Library** in a jsdom environment. Test files sit next to the code they cover as `*.test.ts(x)`. `src/test/setup.ts` adds the jest-dom matchers and cleans up after each test, and `src/test/fixtures.ts` has `makeLocalGame()` and `jsonResponse()` helpers. API tests stub the global `fetch`. `LocalGame` tests mock the `localGameApi` module with `vi.mock`.
+Tests use **Vitest** (configured in the `test` block of `vite.config.ts`) with **React Testing Library** in a jsdom environment. Test files sit next to the code they cover as `*.test.ts(x)`. `src/test/setup.ts` adds the jest-dom matchers and cleans up after each test, and `src/test/fixtures.ts` has `makeLocalGame()` and `jsonResponse()` helpers. `loadApp(url)` in `src/test/loadApp.tsx` renders the whole app at a URL. API tests stub the global `fetch`. `LocalGame` tests mock the `localGameApi` module with `vi.mock`.
 
 ## 3. How the pieces connect to the frameworks
 
@@ -109,7 +123,7 @@ The root `package.json` depends on `concurrently` and defines `dev` as two proce
 | --- | --- |
 | New field in a response | The Java DTO, then `types/localGameTypes.ts` |
 | New API call | Add a typed function in `api/localGameApi.ts`, or a new file for a new feature, call it from a component |
-| Multiple pages | Add `react-router-dom` and move `App` content into route components |
+| New page | Add a component in `page/` and a route in `App.tsx`, inside the `RequireAuth` route if it needs a login |
 | Different styling | Edit `styles.css`, or add a CSS library through npm |
 
 ## 5. Talking points and tradeoffs
@@ -118,5 +132,5 @@ The root `package.json` depends on `concurrently` and defines `dev` as two proce
 - **Local state only.** `useState` is enough here. A library like React Query would add caching, retries, and refetching if the app grew.
 - **Optimistic vs confirmed updates.** The board updates after the server responds. That is simple and always correct, at the cost of a short delay.
 - **Hand-written types.** They can drift from the backend. Generating types from an OpenAPI spec solves this and is a good answer if asked about scaling.
-- **Production serving.** Run `npm run build` in `frontend/` and copy `dist/` into the backend's `src/main/resources/static/` so Spring serves the app itself. Alternatively, deploy the frontend separately and add CORS to the backend.
+- **Production serving.** Run `npm run build` in `frontend/` and copy `dist/` into the backend's `src/main/resources/static/` so Spring serves the app itself. Spring would also have to return `index.html` for page URLs such as `/lobby`, or refreshing them fails. Vite's dev server already does this. Alternatively, deploy the frontend separately and add CORS to the backend.
 - **UX gap.** Rejected moves show the raw code, such as `SQUARE_OCCUPIED`, because `request()` keeps only the message and drops the `reason` property.
